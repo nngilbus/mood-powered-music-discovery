@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowUp, ArrowUpRight, AudioLines, Headphones, HeartHandshake, Leaf, Phone, RotateCcw, Sparkles, Zap } from "lucide-react";
+import { ArrowUp, AudioLines, Headphones, HeartHandshake, Phone, RotateCcw, Sparkles } from "lucide-react";
 import { getSpottyPicks } from "@/lib/spotty.functions";
 import { CRISIS_SONG_LIMIT, SONG_COUNT, songKey, suggestsCrisis, type Song, type SongPreference, type SpottyInput } from "@/lib/spotty";
 import { LovedSongs } from "@/components/loved-songs";
@@ -10,6 +10,7 @@ import { SongCard } from "@/components/song-card";
 import { SongCarousel } from "@/components/song-carousel";
 import { useSongPreview } from "@/hooks/use-song-preview";
 import { MoodSuggestions } from "@/components/mood-suggestions";
+import { INITIAL_MOOD_PAIR, MoodCards, lastMoodPair, nextMoodPair, rememberMoodPair, type MoodPair } from "@/components/mood-cards";
 import { SpottyAvatar, SpottyCustomizer, useSpottyLook } from "@/components/spotty-customizer";
 
 export const Route = createFileRoute("/")({
@@ -43,6 +44,14 @@ function DiscoveryMode() {
   const [emptyHint, setEmptyHint] = useState(false);
   const [shaking, setShaking] = useState(false);
   const [ready, setReady] = useState(false);
+  const [moodPair, setMoodPair] = useState<MoodPair>(INITIAL_MOOD_PAIR);
+  const moodPairRef = useRef<MoodPair>(INITIAL_MOOD_PAIR);
+  function shuffleMoodCards() {
+    const next = nextMoodPair(moodPairRef.current);
+    moodPairRef.current = next;
+    setMoodPair(next);
+    rememberMoodPair(next);
+  }
   const { look, update, storageNote } = useSpottyLook();
   const [customizerOpen, setCustomizerOpen] = useState(false);
   const customizerOpener = useRef<HTMLButtonElement | null>(null);
@@ -57,7 +66,13 @@ function DiscoveryMode() {
   const askSpotty = useServerFn(getSpottyPicks);
   const picks = useMutation({ mutationFn: (data: SpottyInput) => askSpotty({ data }) });
   const busy = picks.isPending;
-  useEffect(() => { setReady(true); }, []);
+  useEffect(() => {
+    setReady(true);
+    const next = nextMoodPair(lastMoodPair(null));
+    moodPairRef.current = next;
+    setMoodPair(next);
+    rememberMoodPair(next);
+  }, []);
   const crisisTurnRef = useRef<HTMLDivElement>(null);
   // Keep the newest content in view; for a crisis turn, keep the support card on screen rather than scrolling past it.
   useEffect(() => {
@@ -103,16 +118,7 @@ function DiscoveryMode() {
             <div className="eyebrow"><span className="live-dot" /> YOUR DAILY DISCOVERY</div>
             <h1 id="greeting">Hey <span>Anna</span>,<br />what are you feeling<br className="desktop-break" /> right now?</h1>
             <p className="greeting-subtitle">Let’s find something that feels like you.</p>
-            <div className="mood-cards">
-              <button className="mood-card mellow" onClick={() => send("Something mellow to help me unwind and focus")}>
-                <div className="card-top"><span className="mood-icon"><Leaf size={24} strokeWidth={1.6} /></span><ArrowUpRight size={18} className="card-arrow" /></div>
-                <div className="card-copy"><h2>Something<br />mellow</h2><p>to help me unwind<br />and focus</p></div><div className="mellow-art" aria-hidden="true"><i /><i /><i /></div>
-              </button>
-              <button className="mood-card energizing" onClick={() => send("Something energizing to be hyped for a workout")}>
-                <div className="card-top"><span className="mood-icon"><Zap size={24} strokeWidth={1.6} /></span><ArrowUpRight size={18} className="card-arrow" /></div>
-                <div className="card-copy"><h2>Something<br />energizing</h2><p>to be hyped<br />for a workout</p></div><div className="energy-art" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div>
-              </button>
-            </div>
+            <MoodCards pair={moodPair} onSend={send} />
             <MoodSuggestions onSend={send} />
             <div className="choice-hint"><span />OR GO WITH YOUR OWN VIBE<span /></div>
           </section>
@@ -127,7 +133,7 @@ function DiscoveryMode() {
                   {reaction && <p className="reaction-note" role="status">{reaction.kind === "love" ? "Noted! More like that coming up." : "Got it! Let’s find something more you."}</p>}
                 </div>
               </div>
-              <button type="button" className="restart-button" disabled={busy} onClick={() => { player.stop(); setTurns([]); setMessage(""); setOriginalMood(""); setPreferences([]); setReaction(null); setEmptyHint(false); }}><RotateCcw size={13} /> Start over</button>
+              <button type="button" className="restart-button" disabled={busy} onClick={() => { player.stop(); setTurns([]); setMessage(""); setOriginalMood(""); setPreferences([]); setReaction(null); setEmptyHint(false); shuffleMoodCards(); }}><RotateCcw size={13} /> Start over</button>
             </div>
             <div className="chat-log" aria-live="polite">
               {turns.map((turn) => (

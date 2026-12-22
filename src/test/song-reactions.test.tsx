@@ -24,7 +24,7 @@ describe("Song reactions", () => {
     const component = Route.options.component;
     if (typeof component !== "function") throw new Error("Missing Discovery screen");
     render(<QueryClientProvider client={client()}>{createElement(component)}</QueryClientProvider>);
-    fireEvent.click(screen.getByRole("button", { name: /Something energizing/ }));
+    fireEvent.click(screen.getByTestId("upbeat-mood-card"));
     const card = await screen.findByTestId("song-card");
     fireEvent.click(within(card).getByRole("button", { name: "Love this" }));
     const strip = screen.getByRole("region", { name: "Loved songs" });

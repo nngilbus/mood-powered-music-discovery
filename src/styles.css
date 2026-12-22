@@ -181,6 +181,22 @@
   --mellow-surface: oklch(0.247 0.025 166);
   --energy: oklch(0.83 0.1 64);
   --energy-surface: oklch(0.26 0.029 64);
+  --dreamy: oklch(0.76 0.11 310);
+  --dreamy-surface: oklch(0.255 0.032 310);
+  --cozy: oklch(0.69 0.12 255);
+  --cozy-surface: oklch(0.235 0.035 255);
+  --nostalgic: oklch(0.78 0.08 75);
+  --nostalgic-surface: oklch(0.26 0.026 75);
+  --heartfelt: oklch(0.73 0.15 10);
+  --heartfelt-surface: oklch(0.255 0.035 10);
+  --sunny: oklch(0.86 0.15 85);
+  --sunny-surface: oklch(0.275 0.035 85);
+  --confident: oklch(0.71 0.19 350);
+  --confident-surface: oklch(0.255 0.04 350);
+  --danceable: oklch(0.76 0.11 190);
+  --danceable-surface: oklch(0.245 0.03 190);
+  --adventurous: oklch(0.72 0.12 145);
+  --adventurous-surface: oklch(0.245 0.035 145);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
 }
@@ -215,21 +231,57 @@ h1 span { color: var(--primary); }
 .mood-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 42px auto 0; max-width: 520px; text-align: left; }
 .mood-card { position: relative; text-align: left; min-height: 216px; padding: 22px; overflow: hidden; border-radius: 15px; border: 1px solid var(--border); color: var(--foreground); transition: border-color 150ms ease, transform 150ms ease, background 150ms ease; }
 @media (hover: hover) and (pointer: fine) { .mood-card:hover { transform: translateY(-3px); border-color: var(--muted-foreground); } .song-card:not(.song-skeleton):hover { transform: translateY(-3px); border-color: var(--muted-foreground); } }
-.mellow { background: var(--mellow-surface); }
-.energizing { background: var(--energy-surface); }
+.mood-card { --mood-color: var(--mellow); --mood-surface: var(--mellow-surface); background: var(--mood-surface); animation: mood-card-fade 280ms ease-out; }
+.mellow { --mood-color: var(--mellow); --mood-surface: var(--mellow-surface); }
+.dreamy { --mood-color: var(--dreamy); --mood-surface: var(--dreamy-surface); }
+.cozy { --mood-color: var(--cozy); --mood-surface: var(--cozy-surface); }
+.nostalgic { --mood-color: var(--nostalgic); --mood-surface: var(--nostalgic-surface); }
+.heartfelt { --mood-color: var(--heartfelt); --mood-surface: var(--heartfelt-surface); }
+.energizing { --mood-color: var(--energy); --mood-surface: var(--energy-surface); }
+.sunny { --mood-color: var(--sunny); --mood-surface: var(--sunny-surface); }
+.confident { --mood-color: var(--confident); --mood-surface: var(--confident-surface); }
+.danceable { --mood-color: var(--danceable); --mood-surface: var(--danceable-surface); }
+.adventurous { --mood-color: var(--adventurous); --mood-surface: var(--adventurous-surface); }
 .mood-selected { border-color: var(--primary); }
 .card-top { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
-.mellow .mood-icon { color: var(--mellow); }
-.energizing .mood-icon { color: var(--energy); }
+.mood-card .mood-icon { color: var(--mood-color); }
 .card-arrow { color: var(--muted-foreground); }
 .card-copy { position: relative; z-index: 1; margin-top: 26px; }
 .card-copy h2 { font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -.5px; margin: 0 0 10px; }
 .card-copy p { color: var(--muted-foreground); font-size: 12px; line-height: 1.6; margin: 0; }
+.mood-art { pointer-events: none; }
 .mellow-art { position: absolute; right: -31px; bottom: -26px; transform: rotate(-30deg); }
 .mellow-art i { display: block; width: 119px; height: 56px; border: 1px solid color-mix(in oklch, var(--mellow) 20%, transparent); border-radius: 50%; margin-top: -20px; }
 .energy-art { display: flex; gap: 5px; align-items: center; height: 88px; position: absolute; bottom: -8px; right: 14px; transform: rotate(17deg); }
 .energy-art i { display: block; width: 5px; height: 38px; background: color-mix(in oklch, var(--energy) 18%, transparent); border-radius: 8px; }
 .energy-art i:nth-child(2n) { height: 62px; }.energy-art i:nth-child(3n) { height: 86px; }
+.dreamy-art { position: absolute; right: 8px; bottom: 3px; width: 112px; height: 92px; }
+.dreamy-art i { position: absolute; border: 1px solid color-mix(in oklch, var(--mood-color) 22%, transparent); border-radius: 50%; }
+.dreamy-art i:nth-child(1) { width: 76px; height: 76px; right: 0; bottom: -25px; }
+.dreamy-art i:nth-child(2) { width: 48px; height: 48px; right: 48px; bottom: 0; }
+.dreamy-art i:nth-child(3) { width: 28px; height: 28px; right: 13px; bottom: 50px; }
+.dreamy-art i:nth-child(4) { width: 15px; height: 15px; right: 82px; bottom: 60px; }
+.cozy-art { position: absolute; right: 20px; bottom: 15px; width: 76px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 15px; transform: rotate(18deg); }
+.cozy-art i { width: 4px; height: 8px; border-radius: 60% 40% 60% 40%; background: color-mix(in oklch, var(--mood-color) 28%, transparent); }
+.cozy-art i:nth-child(3n) { opacity: .45; transform: translateY(5px); }
+.nostalgic-art { position: absolute; right: 17px; bottom: 17px; width: 89px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; }
+.nostalgic-art i { width: 3px; height: 3px; border-radius: 50%; background: color-mix(in oklch, var(--mood-color) 30%, transparent); }
+.nostalgic-art i:nth-child(3n) { opacity: .35; }.nostalgic-art i:nth-child(4n) { transform: scale(1.6); }
+.heartfelt-art { position: absolute; right: -18px; bottom: 8px; width: 125px; height: 75px; transform: rotate(-8deg); }
+.heartfelt-art i { display: block; width: 115px; height: 30px; border-top: 1px solid color-mix(in oklch, var(--mood-color) 25%, transparent); border-radius: 50%; margin-top: -7px; }
+.sunny-art { position: absolute; right: 23px; bottom: 19px; width: 34px; height: 34px; border: 1px solid color-mix(in oklch, var(--mood-color) 24%, transparent); border-radius: 50%; }
+.sunny-art i { position: absolute; left: 50%; top: 50%; width: 82px; height: 1px; background: color-mix(in oklch, var(--mood-color) 20%, transparent); transform: translate(-50%, -50%); }
+.sunny-art i:nth-child(2) { transform: translate(-50%, -50%) rotate(30deg); }.sunny-art i:nth-child(3) { transform: translate(-50%, -50%) rotate(60deg); }.sunny-art i:nth-child(4) { transform: translate(-50%, -50%) rotate(90deg); }.sunny-art i:nth-child(5) { transform: translate(-50%, -50%) rotate(120deg); }.sunny-art i:nth-child(6) { transform: translate(-50%, -50%) rotate(150deg); }
+.confident-art { position: absolute; right: 13px; bottom: 10px; width: 105px; height: 85px; }
+.confident-art i { position: absolute; width: 24px; height: 24px; background: color-mix(in oklch, var(--mood-color) 22%, transparent); clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%); }
+.confident-art i:nth-child(1) { right: 3px; bottom: 4px; width: 42px; height: 42px; }.confident-art i:nth-child(2) { right: 57px; bottom: 35px; }.confident-art i:nth-child(3) { right: 9px; bottom: 61px; width: 16px; height: 16px; }.confident-art i:nth-child(4) { right: 79px; bottom: 2px; width: 13px; height: 13px; }
+.danceable-art { display: flex; gap: 6px; align-items: end; height: 75px; position: absolute; bottom: 9px; right: 17px; }
+.danceable-art i { display: block; width: 5px; height: 25px; background: color-mix(in oklch, var(--mood-color) 22%, transparent); border-radius: 6px; }
+.danceable-art i:nth-child(2n) { height: 52px; }.danceable-art i:nth-child(3n) { height: 70px; }.danceable-art i:nth-child(5) { height: 38px; }
+.adventurous-art { position: absolute; right: 10px; bottom: 9px; width: 112px; height: 80px; }
+.adventurous-art i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: color-mix(in oklch, var(--mood-color) 30%, transparent); }
+.adventurous-art i:nth-child(1) { left: 3px; bottom: 5px; }.adventurous-art i:nth-child(2) { left: 17px; bottom: 14px; }.adventurous-art i:nth-child(3) { left: 29px; bottom: 29px; }.adventurous-art i:nth-child(4) { left: 43px; bottom: 33px; }.adventurous-art i:nth-child(5) { left: 55px; bottom: 23px; }.adventurous-art i:nth-child(6) { left: 68px; bottom: 25px; }.adventurous-art i:nth-child(7) { left: 77px; bottom: 40px; }.adventurous-art i:nth-child(8) { left: 87px; bottom: 55px; }.adventurous-art i:nth-child(9) { left: 102px; bottom: 62px; }
+@keyframes mood-card-fade { from { opacity: 0; } to { opacity: 1; } }
 .choice-hint { display: flex; align-items: center; justify-content: center; gap: 15px; color: var(--muted-foreground); font-size: 8px; letter-spacing: 1.4px; margin: 30px auto 0; }
 .choice-hint > span { width: 36px; height: 1px; background: var(--border); }
 .composer-area { width: 100%; max-width: 600px; margin: auto auto 0; padding-top: 70px; padding-bottom: 54px; }
@@ -393,7 +445,7 @@ h1 span { color: var(--primary); }
 .customizer-reset { border: 1px solid var(--border); background: transparent; color: var(--foreground); }
 .customizer-done { border: 0; background: var(--primary); color: var(--primary-foreground); }
 @media (max-width: 600px) { .spotty-avatar-button:not(.avatar-small) { width: 56px; height: 56px; --sprite-size: 48px; }.spotty-sheet { padding-left: 22px; padding-right: 22px; }.avatar-options { gap: 12px; }.avatar-option { width: 60px; height: 60px; --sprite-size: 48px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; }.typing i, .spotty-reaction, .spotty-sprite, .spotty-sheet, .skeleton-shape::after { animation: none !important; }.mood-card:hover, .song-card:hover { transform: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; }.typing i, .spotty-reaction, .spotty-sprite, .spotty-sheet, .skeleton-shape::after, .mood-card { animation: none !important; }.mood-card:hover, .song-card:hover { transform: none !important; } }
 
 /* Crisis support, loved-song actions and empty-input nudge */
 .support-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px 12px; margin: 4px 0 12px; padding: 14px 16px; border: 1px solid var(--primary); border-radius: 14px; background: color-mix(in oklch, var(--primary) 14%, var(--card)); color: var(--foreground); }
