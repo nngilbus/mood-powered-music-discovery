@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowUp, ArrowUpRight, AudioLines, ExternalLink, Headphones, Heart, Leaf, Music2, Play, RotateCcw, Sparkles, X, Zap } from "lucide-react";
-import spotty from "@/assets/spotty.png.asset.json";
 import { getSpottyPicks } from "@/lib/spotty.functions";
 import { songKey, spotifySearchUrl, type Song, type SongPreference, type SpottyInput } from "@/lib/spotty";
 import { MoodSuggestions } from "@/components/mood-suggestions";
+import { SpottyAvatar, SpottyCustomizer, useSpottyLook } from "@/components/spotty-customizer";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): { tab?: string } =>
@@ -29,12 +29,6 @@ type Turn = {
   reply?: string;
   songs?: Song[];
 };
-
-const SPOTTY_ALT = "Spotty, a friendly orange character with green headphones";
-
-function SpottyAvatar() {
-  return <div className="spotty-image chat-avatar"><img src={spotty.url} alt="" width="80" height="80" /></div>;
-}
 
 function SongCard({ song, index, reaction, onReact }: { song: Song; index: number; reaction: SongPreference["reaction"] | undefined; onReact: (song: Song, reaction: SongPreference["reaction"]) => void }) {
   return (
@@ -61,6 +55,10 @@ function DiscoveryMode() {
   const [message, setMessage] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [ready, setReady] = useState(false);
+  const { look, update, storageNote } = useSpottyLook();
+  const [customizerOpen, setCustomizerOpen] = useState(false);
+  const customizerOpener = useRef<HTMLButtonElement | null>(null);
+  function openCustomizer(button: HTMLButtonElement) { customizerOpener.current = button; setCustomizerOpen(true); }
   const [originalMood, setOriginalMood] = useState("");
   const [preferences, setPreferences] = useState<SongPreference[]>([]);
   const [reaction, setReaction] = useState<{ kind: SongPreference["reaction"]; id: number } | null>(null);
@@ -110,7 +108,7 @@ function DiscoveryMode() {
           ))}
         </nav>
         {!chatting && <>
-          <div className="spotty-intro"><div className="spotty-image"><img src={spotty.url} alt={SPOTTY_ALT} width="80" height="80" fetchPriority="high" /></div><div><span className="spotty-name">Your friend, Spotty</span><span className="spotty-caption">Good music starts with a feeling.</span></div></div>
+          <div className="spotty-intro"><SpottyAvatar look={look} onOpen={openCustomizer} /><div><span className="spotty-name">Your friend, Spotty</span><span className="spotty-caption">Good music starts with a feeling.</span></div></div>
           <section className="greeting-section" aria-labelledby="greeting">
             <div className="eyebrow"><span className="live-dot" /> YOUR DAILY DISCOVERY</div>
             <h1 id="greeting">Hey <span>Anna</span>,<br />what are you feeling<br className="desktop-break" /> right now?</h1>
@@ -133,7 +131,7 @@ function DiscoveryMode() {
           <section className="chat" aria-label="Conversation with Spotty">
             <div className="chat-head">
               <div className="pinned-spotty" data-testid="pinned-spotty">
-                <div key={reaction?.id ?? 0} className={`spotty-reaction ${reaction ? `spotty-${reaction.kind}` : ""}`} data-testid="spotty-reaction"><SpottyAvatar /></div>
+                <div key={reaction?.id ?? 0} className={`spotty-reaction ${reaction ? `spotty-${reaction.kind}` : ""}`} data-testid="spotty-reaction"><SpottyAvatar look={look} onOpen={openCustomizer} small /></div>
                 <div className="pinned-copy">
               <h1 className="chat-title">Hey <span>Anna</span>, here’s your sound.</h1>
                   <p className="reaction-note" role="status">{reaction ? reaction.kind === "love" ? "Noted! More like that coming up." : "Got it! Let’s find something more you." : "Your friend, Spotty"}</p>
@@ -146,7 +144,7 @@ function DiscoveryMode() {
                 <div key={turn.id} className="turn">
                   <div className="bubble-row user-row"><p className="bubble user-bubble" data-testid="user-bubble">{turn.text}</p></div>
                   <div className="bubble-row spotty-row">
-                    <SpottyAvatar />
+                    <SpottyAvatar look={look} onOpen={openCustomizer} small />
                     {turn.status === "typing"
                       ? <div className="bubble spotty-bubble typing" role="status" aria-label="Spotty is typing"><i /><i /><i /></div>
                       : <p className={`bubble spotty-bubble ${turn.status === "error" ? "bubble-error" : ""}`} data-testid="spotty-reply">{turn.reply}</p>}
@@ -169,6 +167,7 @@ function DiscoveryMode() {
         </div>
       </div>
       <footer className="screen-footer"><span><Headphones size={14} /> MADE FOR YOUR MOMENT</span><span>Find your feeling. Find your sound.</span></footer>
+      <SpottyCustomizer look={look} update={update} open={customizerOpen} onOpenChange={setCustomizerOpen} storageNote={storageNote} returnFocus={customizerOpener.current} />
     </main>
   );
 }
