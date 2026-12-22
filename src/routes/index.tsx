@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowUp, ArrowUpRight, AudioLines, Check, Headphones, Leaf, Sparkles, Zap } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { ArrowUp, ArrowUpRight, AudioLines, ExternalLink, Headphones, Leaf, Music2, Play, RotateCcw, Sparkles, Zap } from "lucide-react";
 import spotty from "@/assets/spotty.png.asset.json";
+import { getSpottyPicks } from "@/lib/spotty.functions";
+import { spotifySearchUrl, type Song } from "@/lib/spotty";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): { tab?: string } =>
@@ -17,21 +21,63 @@ export const Route = createFileRoute("/")({
   component: DiscoveryMode,
 });
 
+type Turn = {
+  id: number;
+  text: string;
+  status: "typing" | "done" | "error";
+  reply?: string;
+  songs?: Song[];
+};
+
+const SPOTTY_ALT = "Spotty, a friendly orange character with green headphones";
+
+function SpottyAvatar() {
+  return <div className="spotty-image chat-avatar"><img src={spotty.url} alt="" width="80" height="80" /></div>;
+}
+
+function SongCard({ song, index }: { song: Song; index: number }) {
+  return (
+    <li className="song-card" data-testid="song-card">
+      <div className={`song-art song-art-${index % 4}`} aria-hidden="true"><Music2 size={30} strokeWidth={1.4} /><span className="song-play"><Play size={15} fill="currentColor" /></span></div>
+      <h3 className="song-title">{song.title}</h3>
+      <p className="song-artist">{song.artist}</p>
+      <p className="song-reason">{song.reason}</p>
+      <a className="preview-button" href={spotifySearchUrl(song.title, song.artist)} target="_blank" rel="noopener noreferrer" aria-label={`Preview song: ${song.title} by ${song.artist}`}>
+        <Play size={12} fill="currentColor" aria-hidden="true" /> Preview song <ExternalLink size={11} aria-hidden="true" />
+      </a>
+    </li>
+  );
+}
+
 function DiscoveryMode() {
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
   const activeTab = ["All", "Music", "Podcasts", "Discover"].includes(tab ?? "") ? tab : "Discover";
   const [message, setMessage] = useState("");
-  const [selectedMood, setSelectedMood] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState("");
+  const [turns, setTurns] = useState<Turn[]>([]);
   const [ready, setReady] = useState(false);
+  const nextId = useRef(1);
+  const endRef = useRef<HTMLDivElement>(null);
+  const askSpotty = useServerFn(getSpottyPicks);
+  const picks = useMutation({ mutationFn: (mood: string) => askSpotty({ data: { mood } }) });
+  const busy = picks.isPending;
   useEffect(() => { setReady(true); }, []);
+  useEffect(() => { if (turns.length) endRef.current?.scrollIntoView({ block: "end" }); }, [turns]);
 
-  function chooseMood(mood: string, text: string) {
-    setSelectedMood(mood);
-    setMessage(text);
-    setSubmitted("");
+  function send(raw: string) {
+    const text = raw.trim();
+    if (!text || busy) return;
+    const id = nextId.current++;
+    const update = (patch: Partial<Turn>) => setTurns((all) => all.map((turn) => (turn.id === id ? { ...turn, ...patch } : turn)));
+    setTurns((all) => [...all, { id, text, status: "typing" }]);
+    setMessage("");
+    picks.mutate(text, {
+      onSuccess: (result) => update(result.ok ? { status: "done", reply: result.reply, songs: result.songs } : { status: "error", reply: result.error }),
+      onError: () => update({ status: "error", reply: "Spotty couldn't find songs just now. Please try again." }),
+    });
   }
+
+  const chatting = turns.length > 0;
 
   return (
     <main className="discovery-screen" data-testid={ready ? "discovery-ready" : "discovery-loading"}>
@@ -47,29 +93,53 @@ function DiscoveryMode() {
             </button>
           ))}
         </nav>
-        <div className="spotty-intro"><div className="spotty-image"><img src={spotty.url} alt="Spotty, a friendly orange character with green headphones" width="80" height="80" fetchPriority="high" /></div><div><span className="spotty-name">Your friend, Spotty</span><span className="spotty-caption">Good music starts with a feeling.</span></div></div>
-        <section className="greeting-section" aria-labelledby="greeting">
-          <div className="eyebrow"><span className="live-dot" /> YOUR DAILY DISCOVERY</div>
-          <h1 id="greeting">Hey <span>Anna</span>,<br />what are you feeling<br className="desktop-break" /> right now?</h1>
-          <p className="greeting-subtitle">Let’s find something that feels like you.</p>
-          <div className="mood-cards">
-            <button className={`mood-card mellow ${selectedMood === "mellow" ? "mood-selected" : ""}`} aria-pressed={selectedMood === "mellow"} onClick={() => chooseMood("mellow", "Something mellow to help me unwind and focus")}>
-              <div className="card-top"><span className="mood-icon"><Leaf size={24} strokeWidth={1.6} /></span>{selectedMood === "mellow" ? <Check size={18} /> : <ArrowUpRight size={18} className="card-arrow" />}</div>
-              <div className="card-copy"><h2>Something<br />mellow</h2><p>to help me unwind<br />and focus</p></div><div className="mellow-art" aria-hidden="true"><i /><i /><i /></div>
-            </button>
-            <button className={`mood-card energizing ${selectedMood === "energizing" ? "mood-selected" : ""}`} aria-pressed={selectedMood === "energizing"} onClick={() => chooseMood("energizing", "Something energizing to be hyped for a workout")}>
-              <div className="card-top"><span className="mood-icon"><Zap size={24} strokeWidth={1.6} /></span>{selectedMood === "energizing" ? <Check size={18} /> : <ArrowUpRight size={18} className="card-arrow" />}</div>
-              <div className="card-copy"><h2>Something<br />energizing</h2><p>to be hyped<br />for a workout</p></div><div className="energy-art" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div>
-            </button>
-          </div>
-          <div className="choice-hint"><span />OR GO WITH YOUR OWN VIBE<span /></div>
-        </section>
+        {!chatting && <>
+          <div className="spotty-intro"><div className="spotty-image"><img src={spotty.url} alt={SPOTTY_ALT} width="80" height="80" fetchPriority="high" /></div><div><span className="spotty-name">Your friend, Spotty</span><span className="spotty-caption">Good music starts with a feeling.</span></div></div>
+          <section className="greeting-section" aria-labelledby="greeting">
+            <div className="eyebrow"><span className="live-dot" /> YOUR DAILY DISCOVERY</div>
+            <h1 id="greeting">Hey <span>Anna</span>,<br />what are you feeling<br className="desktop-break" /> right now?</h1>
+            <p className="greeting-subtitle">Let’s find something that feels like you.</p>
+            <div className="mood-cards">
+              <button className="mood-card mellow" onClick={() => send("Something mellow to help me unwind and focus")}>
+                <div className="card-top"><span className="mood-icon"><Leaf size={24} strokeWidth={1.6} /></span><ArrowUpRight size={18} className="card-arrow" /></div>
+                <div className="card-copy"><h2>Something<br />mellow</h2><p>to help me unwind<br />and focus</p></div><div className="mellow-art" aria-hidden="true"><i /><i /><i /></div>
+              </button>
+              <button className="mood-card energizing" onClick={() => send("Something energizing to be hyped for a workout")}>
+                <div className="card-top"><span className="mood-icon"><Zap size={24} strokeWidth={1.6} /></span><ArrowUpRight size={18} className="card-arrow" /></div>
+                <div className="card-copy"><h2>Something<br />energizing</h2><p>to be hyped<br />for a workout</p></div><div className="energy-art" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div>
+              </button>
+            </div>
+            <div className="choice-hint"><span />OR GO WITH YOUR OWN VIBE<span /></div>
+          </section>
+        </>}
+        {chatting && (
+          <section className="chat" aria-label="Conversation with Spotty">
+            <div className="chat-head">
+              <h1 className="chat-title">Hey <span>Anna</span>, here’s your sound.</h1>
+              <button type="button" className="restart-button" disabled={busy} onClick={() => { setTurns([]); setMessage(""); }}><RotateCcw size={13} /> Start over</button>
+            </div>
+            <div className="chat-log" aria-live="polite">
+              {turns.map((turn) => (
+                <div key={turn.id} className="turn">
+                  <div className="bubble-row user-row"><p className="bubble user-bubble" data-testid="user-bubble">{turn.text}</p></div>
+                  <div className="bubble-row spotty-row">
+                    <SpottyAvatar />
+                    {turn.status === "typing"
+                      ? <div className="bubble spotty-bubble typing" role="status" aria-label="Spotty is typing"><i /><i /><i /></div>
+                      : <p className={`bubble spotty-bubble ${turn.status === "error" ? "bubble-error" : ""}`} data-testid="spotty-reply">{turn.reply}</p>}
+                  </div>
+                  {turn.songs && <ul className="song-row" aria-label={`Songs for: ${turn.text}`}>{turn.songs.map((song, index) => <SongCard key={`${song.title}-${song.artist}-${index}`} song={song} index={index} />)}</ul>}
+                </div>
+              ))}
+              <div ref={endRef} />
+            </div>
+          </section>
+        )}
         <div className="composer-area">
-          {submitted && <div className="mood-response" role="status"><Check size={17} /><span>Mood noted: {submitted}</span><button onClick={() => { setSubmitted(""); setMessage(""); setSelectedMood(null); }} aria-label="Choose a different mood">Try another</button></div>}
-          <form className="composer" onSubmit={(event) => { event.preventDefault(); if (message.trim()) setSubmitted(message.trim()); }}>
+          <form className="composer" onSubmit={(event) => { event.preventDefault(); send(message); }}>
             <AudioLines size={21} className="composer-icon" aria-hidden="true" />
-            <input aria-label="Tell me what you're in the mood for" placeholder="Tell me what you're in the mood for" value={message} maxLength={300} onChange={(event) => { setMessage(event.target.value); setSelectedMood(null); setSubmitted(""); }} />
-            <button className="send-button" type="submit" aria-label="Send your mood" disabled={!message.trim()}><ArrowUp size={20} strokeWidth={2.5} /></button>
+            <input aria-label="Tell me what you're in the mood for" placeholder="Tell me what you're in the mood for" value={message} maxLength={300} onChange={(event) => setMessage(event.target.value)} />
+            <button className="send-button" type="submit" aria-label="Send your mood" disabled={!message.trim() || busy}><ArrowUp size={20} strokeWidth={2.5} /></button>
           </form>
           <p className="composer-caption">No wrong answers. Just your kind of music.</p>
         </div>
