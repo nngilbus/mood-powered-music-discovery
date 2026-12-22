@@ -362,9 +362,13 @@ h1 span { color: var(--primary); }
   .screen-footer { margin: 0 24px; padding: 18px 0; justify-content: center; }.screen-footer > span:last-child { display: none; }
 }
 /* Pixel-art Spotty: a 32x32 sprite sheet (resting frame, idle frame) scaled in whole steps with hard edges. */
-.spotty-face { display: block; width: var(--sprite-size, 100%); height: var(--sprite-size, 100%); background-repeat: no-repeat; background-size: 200% 100%; background-position: 0 0; image-rendering: pixelated; animation: spotty-idle 4s step-end infinite; }
+.spotty-face { display: block; width: var(--sprite-size, 100%); height: var(--sprite-size, 100%); border-radius: 50%; background-color: var(--spotty-bg-0); }
+.spotty-sprite { display: block; width: 100%; height: 100%; background-repeat: no-repeat; background-size: 200% 100%; background-position: 0 0; image-rendering: pixelated; animation: spotty-idle 4s step-end infinite; }
 @keyframes spotty-idle { 0%, 100% { background-position: 0 0; } 92% { background-position: 100% 0; } }
-.avatar-option .spotty-face { animation: none; }
+.avatar-option .spotty-sprite { animation: none; }
+/* Flat background colours the user can put behind Spotty. */
+:root { --spotty-bg-0: #1db954; --spotty-bg-1: #121212; --spotty-bg-2: #ff7a45; --spotty-bg-3: #e8115b; --spotty-bg-4: #2d46b9; --spotty-bg-5: #af7ac5; --spotty-bg-6: #f59b23; --spotty-bg-7: #57d9a3; }
+.spotty-bg-1 { background-color: var(--spotty-bg-1); }.spotty-bg-2 { background-color: var(--spotty-bg-2); }.spotty-bg-3 { background-color: var(--spotty-bg-3); }.spotty-bg-4 { background-color: var(--spotty-bg-4); }.spotty-bg-5 { background-color: var(--spotty-bg-5); }.spotty-bg-6 { background-color: var(--spotty-bg-6); }.spotty-bg-7 { background-color: var(--spotty-bg-7); }
 .spotty-avatar-button { display: grid; place-items: center; flex-shrink: 0; width: 64px; height: 64px; padding: 0; border: 0; background: transparent; border-radius: 50%; transition: transform .2s; }
 .spotty-avatar-button:hover { transform: scale(1.06); }
 .spotty-avatar-button:focus-visible, .avatar-option:focus-visible, .customizer-actions button:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
@@ -389,7 +393,7 @@ h1 span { color: var(--primary); }
 .customizer-reset { border: 1px solid var(--border); background: transparent; color: var(--foreground); }
 .customizer-done { border: 0; background: var(--primary); color: var(--primary-foreground); }
 @media (max-width: 600px) { .spotty-avatar-button:not(.avatar-small) { width: 56px; height: 56px; --sprite-size: 48px; }.spotty-sheet { padding-left: 22px; padding-right: 22px; }.avatar-options { gap: 12px; }.avatar-option { width: 60px; height: 60px; --sprite-size: 48px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; }.typing i, .spotty-reaction, .spotty-face, .spotty-sheet, .skeleton-shape::after { animation: none !important; }.mood-card:hover, .song-card:hover { transform: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; }.typing i, .spotty-reaction, .spotty-sprite, .spotty-sheet, .skeleton-shape::after { animation: none !important; }.mood-card:hover, .song-card:hover { transform: none !important; } }
 
 /* Crisis support, loved-song actions and empty-input nudge */
 .support-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px 12px; margin: 4px 0 12px; padding: 14px 16px; border: 1px solid var(--primary); border-radius: 14px; background: color-mix(in oklch, var(--primary) 14%, var(--card)); color: var(--foreground); }
@@ -483,3 +487,5 @@ h1 span { color: var(--primary); }
   .is-chatting .tab { height: 34px; }
   .is-chatting .loved-songs a { padding: 6px 12px; }
 }
+/* Five customizer tabs: on phones each tab takes the room its label needs so none is cut off. */
+@media (max-width: 600px) { .customizer-tab { flex: 1 1 auto; padding-left: 4px; padding-right: 4px; } }

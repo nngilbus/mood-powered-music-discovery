@@ -1,2 +1,2 @@
 # Current work
-- [x] Pixel-art Spotty sprite with all look options, thumbnails and idle animation.
+- [x] Background tab for Spotty with 8 flat colours, saved on the device.

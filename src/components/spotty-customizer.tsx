@@ -5,13 +5,14 @@ import { spottySpriteSheet } from "@/lib/spotty-sprite";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const SPOTTY_STORAGE_KEY = "discovery-spotty-v1";
-export type SpottyLook = { skin: number; hair: number; brows: number; eyes: number };
-export const DEFAULT_SPOTTY: SpottyLook = { skin: 0, hair: 0, brows: 0, eyes: 0 };
+export type SpottyLook = { skin: number; hair: number; brows: number; eyes: number; background: number };
+export const DEFAULT_SPOTTY: SpottyLook = { skin: 0, hair: 0, brows: 0, eyes: 0, background: 0 };
 const categories = [
   { key: "skin", title: "Skin", options: ["Spotty orange", "Porcelain", "Peach", "Golden", "Warm tan", "Caramel", "Deep brown", "Rich ebony"] },
   { key: "hair", title: "Hairstyle", options: ["No hair", "Close crop", "Soft curls", "Coily crown", "Side sweep", "Long waves", "Locs", "Top bun"] },
   { key: "brows", title: "Brows", options: ["Soft arches", "Straight", "Rounded", "Full", "Playful", "Gentle"] },
   { key: "eyes", title: "Eyes", options: ["Classic dots", "Wide awake", "Happy crescents", "Dreamy", "Bright", "Wink"] },
+  { key: "background", title: "Background", options: ["Spotify green", "Midnight", "Sunset orange", "Berry pink", "Ocean blue", "Lavender", "Lemon", "Mint"] },
 ] as const;
 
 export function parseSpottyLook(raw: string | null): SpottyLook {
@@ -46,7 +47,7 @@ export function useSpottyLook() {
 
 /** Pixel-art Spotty: a 32x32 sprite sheet scaled up with hard edges; the second frame is the idle beat. */
 export function SpottyFace({ look }: { look: SpottyLook }) {
-  return <span className="spotty-face" aria-hidden="true" data-testid="spotty-face" data-look={`${look.skin}-${look.hair}-${look.brows}-${look.eyes}`} style={{ backgroundImage: `url(${spottySpriteSheet(look)})` }} />;
+  return <span className={`spotty-face spotty-bg-${look.background}`} aria-hidden="true" data-testid="spotty-face" data-look={`${look.skin}-${look.hair}-${look.brows}-${look.eyes}`} data-background={look.background}><span className="spotty-sprite" style={{ backgroundImage: `url(${spottySpriteSheet(look)})` }} /></span>;
 }
 
 export function SpottyAvatar({ look, onOpen, small = false }: { look: SpottyLook; onOpen: (button: HTMLButtonElement) => void; small?: boolean }) {
