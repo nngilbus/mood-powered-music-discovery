@@ -6,6 +6,7 @@ import { ArrowUp, ArrowUpRight, AudioLines, Headphones, Leaf, RotateCcw, Sparkle
 import { getSpottyPicks } from "@/lib/spotty.functions";
 import { songKey, type Song, type SongPreference, type SpottyInput } from "@/lib/spotty";
 import { SongCard } from "@/components/song-card";
+import { SongCarousel } from "@/components/song-carousel";
 import { useSongPreview } from "@/hooks/use-song-preview";
 import { MoodSuggestions } from "@/components/mood-suggestions";
 import { SpottyAvatar, SpottyCustomizer, useSpottyLook } from "@/components/spotty-customizer";
@@ -134,7 +135,7 @@ function DiscoveryMode() {
                       ? <div className="bubble spotty-bubble typing" role="status" aria-label="Spotty is typing"><i /><i /><i /></div>
                       : <p className={`bubble spotty-bubble ${turn.status === "error" ? "bubble-error" : ""}`} data-testid="spotty-reply">{turn.reply}</p>}
                   </div>
-                  {turn.songs && <ul className="song-row" aria-label={`Songs for: ${turn.text}`}>{turn.songs.map((song, index) => <SongCard key={`${song.title}-${song.artist}-${index}`} song={song} index={index} reaction={preferences.find((item) => songKey(item) === songKey(song))?.reaction} onReact={reactToSong} player={player} />)}</ul>}
+                  {turn.songs && <SongCarousel count={turn.songs.length} label={`Songs for: ${turn.text}`}>{turn.songs.map((song, index) => <SongCard key={`${song.title}-${song.artist}-${index}`} song={song} index={index} reaction={preferences.find((item) => songKey(item) === songKey(song))?.reaction} onReact={reactToSong} player={player} />)}</SongCarousel>}
                   {turn.songs && <p className="results-note">Spotty picks songs from what you tell it, not your listening history.</p>}
                 </div>
               ))}
