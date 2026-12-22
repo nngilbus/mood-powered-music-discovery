@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, RotateCcw } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { spottySpriteSheet } from "@/lib/spotty-sprite";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const SPOTTY_STORAGE_KEY = "discovery-spotty-v1";
@@ -43,27 +44,9 @@ export function useSpottyLook() {
   return { look, update, storageNote };
 }
 
-const hairPaths = ["", "M24 40Q24 16 50 16Q76 16 76 40Q64 29 50 30Q35 27 24 40Z", "M21 40Q12 27 24 24Q20 10 35 15Q42 3 51 15Q65 7 69 20Q86 17 80 35L75 42Q62 27 50 32Q32 25 21 40Z", "M18 42Q8 31 17 23Q12 13 26 13Q27 1 40 9Q51 -1 61 9Q77 3 78 17Q92 20 83 33L78 43Q62 31 50 33Q31 29 18 42Z", "M22 41Q22 14 50 15Q78 16 78 39Q59 17 38 39L26 46Z", "M25 29Q12 39 17 75L28 80L31 42Q42 32 52 30Q68 38 70 78L83 72Q88 22 60 17Q39 9 25 29Z", "M24 32Q29 11 51 15Q75 12 78 36L85 76L77 78L69 39L64 77L57 76L57 29L47 30L43 77L35 76L36 35L26 77L18 74Z", "M25 37Q24 17 50 19Q77 16 76 37Q63 28 50 29Q36 26 25 37Z"];
-const browPaths = ["M34 45Q39 41 44 44M56 44Q61 41 66 45", "M34 43L44 43M56 43L66 43", "M34 45Q39 39 44 45M56 45Q61 39 66 45", "M33 43L44 42M56 42L67 43", "M34 44L44 40M56 43Q61 40 66 44", "M35 44Q39 42 43 44M57 44Q61 42 65 44"];
-
+/** Pixel-art Spotty: a 32x32 sprite sheet scaled up with hard edges; the second frame is the idle beat. */
 export function SpottyFace({ look }: { look: SpottyLook }) {
-  return <svg viewBox="0 0 100 100" className={`spotty-face skin-${look.skin}`} aria-hidden="true" data-testid="spotty-face" data-look={`${look.skin}-${look.hair}-${look.brows}-${look.eyes}`}>
-    <circle cx="50" cy="52" r="43" className="avatar-backdrop" />
-    <path d="M17 51V43a33 33 0 0 1 66 0v8" className="avatar-headphone-band" fill="none" strokeWidth="7" />
-    <circle cx="50" cy="52" r="30" className="avatar-skin" />
-    <path d={hairPaths[look.hair] ?? ""} className="avatar-hair" />
-    {look.hair === 7 && <circle cx="50" cy="13" r="11" className="avatar-hair" />}
-    <path d={browPaths[look.brows] ?? browPaths[0]} className="avatar-features" fill="none" strokeWidth={look.brows === 3 ? 4 : 2.5} strokeLinecap="round" />
-    <g className="avatar-features">
-      {look.eyes === 2 ? <path d="M34 54Q39 47 44 54M56 54Q61 47 66 54" fill="none" strokeWidth="3" strokeLinecap="round" />
-        : look.eyes === 3 ? <path d="M35 52L43 52M57 52L65 52" fill="none" strokeWidth="3" strokeLinecap="round" />
-        : <><ellipse cx="39" cy="52" rx={look.eyes === 1 || look.eyes === 4 ? 4 : 3} ry={look.eyes === 1 || look.eyes === 4 ? 5 : 3.5} />
-          {look.eyes === 5 ? <path d="M57 52Q61 48 65 52" fill="none" strokeWidth="3" strokeLinecap="round" /> : <ellipse cx="61" cy="52" rx={look.eyes === 1 || look.eyes === 4 ? 4 : 3} ry={look.eyes === 1 || look.eyes === 4 ? 5 : 3.5} />}
-          {look.eyes === 4 && <g className="avatar-glint"><circle cx="38" cy="50" r="1.4" /><circle cx="60" cy="50" r="1.4" /></g>}</>}
-      <path d="M41 65Q50 73 59 65" fill="none" strokeWidth="3" strokeLinecap="round" />
-    </g>
-    <g className="avatar-headphones"><rect x="11" y="43" width="13" height="25" rx="6" /><rect x="76" y="43" width="13" height="25" rx="6" /></g>
-  </svg>;
+  return <span className="spotty-face" aria-hidden="true" data-testid="spotty-face" data-look={`${look.skin}-${look.hair}-${look.brows}-${look.eyes}`} style={{ backgroundImage: `url(${spottySpriteSheet(look)})` }} />;
 }
 
 export function SpottyAvatar({ look, onOpen, small = false }: { look: SpottyLook; onOpen: (button: HTMLButtonElement) => void; small?: boolean }) {
@@ -83,8 +66,8 @@ export function SpottyCustomizer({ look, update, open, onOpenChange, storageNote
         </TabsList>
         {categories.map((category) => <TabsContent key={category.key} value={category.key} className="customizer-panel">
           <div className="avatar-options" role="group" aria-label={`${category.title} options`}>
-            {category.options.map((name, index) => <button key={name} type="button" className={`avatar-option ${category.key === "skin" ? `skin-${index}` : ""}`} aria-label={name} aria-pressed={look[category.key] === index} onClick={() => update({ ...look, [category.key]: index })}>
-              {category.key === "skin" ? <span className="skin-swatch" /> : <SpottyFace look={{ ...look, [category.key]: index }} />}
+            {category.options.map((name, index) => <button key={name} type="button" className="avatar-option" aria-label={name} aria-pressed={look[category.key] === index} onClick={() => update({ ...look, [category.key]: index })}>
+              <SpottyFace look={{ ...look, [category.key]: index }} />
               {look[category.key] === index && <span className="option-check"><Check size={11} strokeWidth={3} /></span>}
             </button>)}
           </div>

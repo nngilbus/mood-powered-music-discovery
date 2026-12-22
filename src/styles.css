@@ -361,41 +361,26 @@ h1 span { color: var(--primary); }
   .song-row { margin: 0 -20px; padding-left: 20px; padding-right: 20px; scroll-padding-left: 20px; }.song-card { flex-basis: 158px; }.chat-title { font-size: 16px; }.bubble { max-width: 84%; }
   .screen-footer { margin: 0 24px; padding: 18px 0; justify-content: center; }.screen-footer > span:last-child { display: none; }
 }
-/* A friendly, geometric Spotty, shared by every avatar and option preview. */
-:root { --avatar-hair: oklch(0.29 0.035 55); --avatar-ink: oklch(0.2 0.02 55); --avatar-glint: oklch(0.98 0 0); }
-.skin-0 { --avatar-skin: oklch(0.78 0.14 62); }
-.skin-1 { --avatar-skin: oklch(0.92 0.035 65); }
-.skin-2 { --avatar-skin: oklch(0.84 0.066 52); }
-.skin-3 { --avatar-skin: oklch(0.78 0.096 73); }
-.skin-4 { --avatar-skin: oklch(0.69 0.093 55); }
-.skin-5 { --avatar-skin: oklch(0.59 0.091 51); }
-.skin-6 { --avatar-skin: oklch(0.47 0.072 49); }
-.skin-7 { --avatar-skin: oklch(0.37 0.052 49); }
-.spotty-face { display: block; width: 100%; height: 100%; overflow: visible; }
-.avatar-backdrop { fill: var(--mellow-surface); }
-.avatar-skin, .skin-swatch { fill: var(--avatar-skin); background: var(--avatar-skin); }
-.avatar-hair { fill: var(--avatar-hair); }
-.avatar-features { fill: var(--avatar-ink); stroke: var(--avatar-ink); }
-.avatar-glint { fill: var(--avatar-glint); stroke: none; }
-.avatar-headphone-band { stroke: var(--primary); }
-.avatar-headphones { fill: var(--primary); }
-.spotty-avatar-button { display: block; flex-shrink: 0; width: 64px; height: 64px; padding: 0; border: 0; background: transparent; border-radius: 50%; transition: transform .2s; }
+/* Pixel-art Spotty: a 32x32 sprite sheet (resting frame, idle frame) scaled in whole steps with hard edges. */
+.spotty-face { display: block; width: var(--sprite-size, 100%); height: var(--sprite-size, 100%); background-repeat: no-repeat; background-size: 200% 100%; background-position: 0 0; image-rendering: pixelated; animation: spotty-idle 4s step-end infinite; }
+@keyframes spotty-idle { 0%, 100% { background-position: 0 0; } 92% { background-position: 100% 0; } }
+.avatar-option .spotty-face { animation: none; }
+.spotty-avatar-button { display: grid; place-items: center; flex-shrink: 0; width: 64px; height: 64px; padding: 0; border: 0; background: transparent; border-radius: 50%; transition: transform .2s; }
 .spotty-avatar-button:hover { transform: scale(1.06); }
 .spotty-avatar-button:focus-visible, .avatar-option:focus-visible, .customizer-actions button:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
-.spotty-avatar-button.avatar-small { width: 36px; height: 36px; }
+.spotty-avatar-button.avatar-small { width: 36px; height: 36px; --sprite-size: 32px; }
 .spotty-sheet { left: 0; right: 0; margin-inline: auto; width: min(100%, 520px); max-height: 92svh; overflow-y: auto; padding: 14px 28px 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); border: 1px solid var(--border); border-bottom: 0; border-radius: 28px 28px 0 0; background: var(--background); color: var(--foreground); }
 .sheet-handle { width: 34px; height: 4px; border-radius: 4px; background: var(--accent); margin: 0 auto 22px; }
 .customizer-title { text-align: center; font-size: 23px; letter-spacing: -.6px; }
 .customizer-description { margin-top: 6px; text-align: center; font-size: 12px; }
-.customizer-preview { width: 112px; height: 112px; margin: 20px auto; }
+.customizer-preview { width: 128px; height: 128px; margin: 16px auto; }
 .customizer-tab-list { display: flex; width: 100%; height: 44px; border-radius: 24px; gap: 3px; background: var(--secondary); }
 .customizer-tab { flex: 1; min-width: 0; padding: 8px 5px; font-size: 12px; border-radius: 20px; }
 .customizer-tab[data-state="active"] { background: var(--primary); color: var(--primary-foreground); }
 .customizer-panel { margin-top: 24px; }
 .avatar-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; justify-items: center; }
-.avatar-option { position: relative; width: 62px; height: 62px; padding: 5px; border-radius: 50%; border: 2px solid var(--border); background: var(--secondary); }
+.avatar-option { position: relative; display: grid; place-items: center; width: 76px; height: 76px; padding: 0; --sprite-size: 64px; border-radius: 50%; border: 2px solid var(--border); background: var(--secondary); }
 .avatar-option[aria-pressed="true"] { border-color: var(--primary); }
-.skin-swatch { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .option-check { position: absolute; right: -2px; bottom: -2px; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); border: 2px solid var(--background); }
 .selected-option { height: 18px; margin: 16px 0 0; text-align: center; font-size: 12px; color: var(--foreground); }
 .customizer-saving { margin: 20px 0 14px; text-align: center; font-size: 10px; color: var(--muted-foreground); }
@@ -403,8 +388,8 @@ h1 span { color: var(--primary); }
 .customizer-actions button { flex: 1; display: flex; justify-content: center; align-items: center; gap: 8px; height: 44px; border-radius: 24px; font-size: 13px; font-weight: 700; }
 .customizer-reset { border: 1px solid var(--border); background: transparent; color: var(--foreground); }
 .customizer-done { border: 0; background: var(--primary); color: var(--primary-foreground); }
-@media (max-width: 600px) { .spotty-avatar-button:not(.avatar-small) { width: 56px; height: 56px; }.spotty-sheet { padding-left: 22px; padding-right: 22px; }.avatar-option { width: 56px; height: 56px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; }.typing i, .spotty-reaction, .spotty-sheet, .skeleton-shape::after { animation: none !important; }.mood-card:hover, .song-card:hover { transform: none !important; } }
+@media (max-width: 600px) { .spotty-avatar-button:not(.avatar-small) { width: 56px; height: 56px; --sprite-size: 48px; }.spotty-sheet { padding-left: 22px; padding-right: 22px; }.avatar-options { gap: 12px; }.avatar-option { width: 60px; height: 60px; --sprite-size: 48px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; }.typing i, .spotty-reaction, .spotty-face, .spotty-sheet, .skeleton-shape::after { animation: none !important; }.mood-card:hover, .song-card:hover { transform: none !important; } }
 
 /* Crisis support, loved-song actions and empty-input nudge */
 .support-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px 12px; margin: 4px 0 12px; padding: 14px 16px; border: 1px solid var(--primary); border-radius: 14px; background: color-mix(in oklch, var(--primary) 14%, var(--card)); color: var(--foreground); }
