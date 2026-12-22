@@ -32,6 +32,7 @@
  */
 
 @theme inline {
+  --font-sans: "Figtree", "Helvetica Neue", Arial, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -161,7 +162,7 @@
 :root, .dark {
   color-scheme: dark;
   --background: oklch(0.1822 0 0);
-  --foreground: oklch(0.97 0 0);
+  --foreground: oklch(1 0 0);
   --card: oklch(0.245 0 0);
   --card-foreground: var(--foreground);
   --primary: oklch(0.6959 0.1785 149.1);
@@ -169,7 +170,8 @@
   --secondary: oklch(0.26 0 0);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.26 0 0);
-  --muted-foreground: oklch(0.67 0 0);
+  --muted-foreground: oklch(0.7668 0 0); /* #B3B3B3 secondary text */
+  --note-foreground: oklch(0.7284 0 0); /* #A7A7A7 small notes and labels */
   --accent: oklch(0.32 0 0);
   --accent-foreground: var(--foreground);
   --border: oklch(0.3 0 0);
@@ -182,7 +184,7 @@
   --popover: var(--card);
   --popover-foreground: var(--foreground);
 }
-body { margin: 0; font-family: "Inter", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; font-family: var(--font-sans); font-weight: 400; -webkit-font-smoothing: antialiased; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 5px; }
@@ -196,18 +198,18 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--primary); o
 .screen-content { width: min(100% - 48px, 720px); margin: 36px auto 0; display: flex; flex: 1; flex-direction: column; }
 .tabs { display: flex; gap: 8px; align-self: center; }
 .tab { display: flex; align-items: center; justify-content: center; gap: 6px; height: 37px; padding: 0 21px; border: 1px solid transparent; border-radius: 30px; background: var(--secondary); color: var(--foreground); font-size: 12px; font-weight: 500; transition: background .2s, transform .2s; }
-.tab-active { background: var(--primary); color: var(--primary-foreground); font-weight: 650; }
+.tab-active { background: var(--primary); color: var(--primary-foreground); font-weight: 700; }
 .spotty-intro { display: flex; gap: 9px; align-items: center; margin-top: 42px; }
 .spotty-image { width: 64px; height: 64px; flex-shrink: 0; overflow: hidden; border-radius: 50%; }
 .spotty-image img { max-width: none; width: 80px; height: 80px; margin: -8px; }
 .spotty-name, .spotty-caption { display: block; }
-.spotty-name { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.spotty-name { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
 .spotty-caption { font-size: 11px; color: var(--muted-foreground); }
 .greeting-section { position: relative; isolation: isolate; text-align: center; margin-top: 56px; }
 .greeting-section::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -60px 0 35%; border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, color-mix(in oklch, var(--primary) 12%, transparent), transparent 70%); }
-.eyebrow { color: var(--muted-foreground); font-size: 9px; letter-spacing: 2.5px; display: flex; align-items: center; gap: 7px; justify-content: center; font-weight: 600; }
+.eyebrow { color: var(--muted-foreground); font-size: 9px; letter-spacing: 2.5px; display: flex; align-items: center; gap: 7px; justify-content: center; font-weight: 700; }
 .live-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
-h1 { margin: 23px 0 18px; font-size: clamp(35px, 4vw, 48px); line-height: 1.17; letter-spacing: -1.9px; font-weight: 650; }
+h1 { margin: 23px 0 18px; font-size: clamp(35px, 4vw, 48px); line-height: 1.17; letter-spacing: -1.9px; font-weight: 700; }
 h1 span { color: var(--primary); }
 .greeting-subtitle { color: var(--muted-foreground); font-size: 13px; }
 .mood-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 42px auto 0; max-width: 520px; text-align: left; }
@@ -221,7 +223,7 @@ h1 span { color: var(--primary); }
 .energizing .mood-icon { color: var(--energy); }
 .card-arrow { color: var(--muted-foreground); }
 .card-copy { position: relative; z-index: 1; margin-top: 26px; }
-.card-copy h2 { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -.5px; margin: 0 0 10px; }
+.card-copy h2 { font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -.5px; margin: 0 0 10px; }
 .card-copy p { color: var(--muted-foreground); font-size: 12px; line-height: 1.6; margin: 0; }
 .mellow-art { position: absolute; right: -31px; bottom: -26px; transform: rotate(-30deg); }
 .mellow-art i { display: block; width: 119px; height: 56px; border: 1px solid color-mix(in oklch, var(--mellow) 20%, transparent); border-radius: 50%; margin-top: -20px; }
@@ -300,16 +302,16 @@ h1 span { color: var(--primary); }
 .song-preview-progress { position: absolute; inset: auto 0 0; height: 3px; background: color-mix(in oklch, var(--background) 65%, transparent); }
 .song-preview-progress span { display: block; height: 100%; background: var(--primary); }
 .song-verification { margin-top: 7px; font-size: 9px; line-height: 1.4; color: var(--muted-foreground); }
-.song-title { margin: 11px 0 3px; font-size: 13px; font-weight: 600; line-height: 1.3; letter-spacing: -.2px; }
+.song-title { margin: 11px 0 3px; font-size: 13px; font-weight: 700; line-height: 1.3; letter-spacing: -.2px; }
 .song-artist { margin: 0; font-size: 11px; color: var(--muted-foreground); }
 .song-reason { margin: 8px 0 12px; font-size: 11px; line-height: 1.45; color: var(--muted-foreground); flex: 1; }
-.spotify-link { display: inline-flex; align-items: center; align-self: flex-start; gap: 4px; margin-top: 6px; color: var(--primary); font-size: 10px; font-weight: 600; text-decoration: none; }
+.spotify-link { display: inline-flex; align-items: center; align-self: flex-start; gap: 4px; margin-top: 6px; color: var(--primary); font-size: 10px; font-weight: 700; text-decoration: none; }
 .spotify-link:hover { text-decoration: underline; }
 .spotify-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .song-rejected { opacity: .4; }
 .song-acknowledgement { min-height: 14px; margin-top: 3px; color: var(--foreground); font-size: 10px; text-align: right; }
 .loved-songs { min-width: 0; margin-bottom: 12px; }
-.loved-songs h2 { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; color: var(--primary); font-size: 11px; font-weight: 600; }
+.loved-songs h2 { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; color: var(--primary); font-size: 11px; font-weight: 700; }
 .loved-songs h2 span { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .loved-songs ul { display: flex; gap: 8px; margin: 0; padding: 2px 2px 6px; list-style: none; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
 .loved-songs li { flex: 0 0 auto; max-width: 180px; }
@@ -398,7 +400,7 @@ h1 span { color: var(--primary); }
 .selected-option { height: 18px; margin: 16px 0 0; text-align: center; font-size: 12px; color: var(--foreground); }
 .customizer-saving { margin: 20px 0 14px; text-align: center; font-size: 10px; color: var(--muted-foreground); }
 .customizer-actions { display: flex; gap: 12px; }
-.customizer-actions button { flex: 1; display: flex; justify-content: center; align-items: center; gap: 8px; height: 44px; border-radius: 24px; font-size: 13px; font-weight: 600; }
+.customizer-actions button { flex: 1; display: flex; justify-content: center; align-items: center; gap: 8px; height: 44px; border-radius: 24px; font-size: 13px; font-weight: 700; }
 .customizer-reset { border: 1px solid var(--border); background: transparent; color: var(--foreground); }
 .customizer-done { border: 0; background: var(--primary); color: var(--primary-foreground); }
 @media (max-width: 600px) { .spotty-avatar-button:not(.avatar-small) { width: 56px; height: 56px; }.spotty-sheet { padding-left: 22px; padding-right: 22px; }.avatar-option { width: 56px; height: 56px; } }
@@ -409,7 +411,7 @@ h1 span { color: var(--primary); }
 .support-card > svg { color: var(--primary); margin-top: 1px; }
 .support-card p { margin: 0; font-size: 13px; line-height: 1.5; font-weight: 500; }
 .support-card p a { color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
-.support-call { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 22px; background: var(--primary); color: var(--primary-foreground); font-size: 12px; font-weight: 650; text-decoration: none; }
+.support-call { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 22px; background: var(--primary); color: var(--primary-foreground); font-size: 12px; font-weight: 700; text-decoration: none; }
 .support-card a:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
 .loved-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; }
 .loved-songs .loved-head h2 { margin: 0; }
@@ -423,3 +425,76 @@ h1 span { color: var(--primary); }
 .composer-hint { color: var(--energy); }
 @keyframes composer-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) { .composer-shake { animation-duration: 1ms; } }
+
+/* Typography scale: Figtree, bold and readable. Sizes are desktop first; the phone sizes follow below. */
+.brand { font-size: 22px; letter-spacing: -.02em; }
+.greeting-section h1 { font-size: 56px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; }
+.greeting-subtitle { font-size: 16px; font-weight: 400; }
+.chat-title, .loved-songs h2, .customizer-title { font-size: 24px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+.loved-songs h2 { color: var(--foreground); gap: 8px; }
+.loved-songs h2 svg { color: var(--primary); width: 18px; height: 18px; }
+.loved-songs h2 span { font-size: 14px; font-weight: 500; }
+.spotty-name { font-size: 16px; font-weight: 700; }
+.bubble, .support-card p { font-size: 18px; font-weight: 500; line-height: 1.45; }
+.mood-cards { max-width: 600px; }
+.card-copy h2 { font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+.card-copy p { font-size: 16px; font-weight: 400; line-height: 1.45; }
+.song-card { flex-basis: 220px; padding: 12px; }
+.song-title { font-size: 16px; font-weight: 700; color: var(--foreground); letter-spacing: 0; margin: 12px 0 2px; }
+.song-artist, .song-reason { font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--muted-foreground); }
+.loved-songs li { max-width: 240px; }
+.loved-songs strong { font-size: 14px; font-weight: 700; color: var(--foreground); }
+.loved-songs a span { font-size: 13px; font-weight: 400; }
+.tab, .restart-button, .spotify-link, .suggestion-chip, .song-feedback button, .loved-actions button, .support-call, .customizer-tab, .customizer-actions button, .suggestions-control { font-size: 14px; font-weight: 700; }
+.tab { height: 40px; }
+.restart-button { height: 36px; padding: 0 14px; color: var(--foreground); }
+.spotify-link { margin-top: 8px; }
+.suggestion-chip { padding: 12px 14px; line-height: 1.35; }
+.song-feedback { flex-wrap: wrap; gap: 6px; }
+.song-feedback button { flex: 1 1 auto; gap: 5px; min-height: 38px; padding: 4px 10px; border-radius: 20px; color: var(--foreground); }
+.song-feedback button svg, .spotify-link svg, .loved-actions button svg { width: 14px; height: 14px; }
+.loved-actions button { height: 34px; padding: 0 14px; border-radius: 18px; }
+.song-range, .results-note, .composer-caption, .song-verification, .song-acknowledgement, .reaction-note, .loved-note, .suggestions-head, .spotty-caption, .personal-label, .customizer-saving, .screen-footer, .screen-footer span:first-child, .eyebrow, .choice-hint { font-size: 13px; font-weight: 500; color: var(--note-foreground); }
+.eyebrow, .choice-hint, .screen-footer span:first-child { letter-spacing: .12em; }
+.song-acknowledgement { min-height: 20px; color: var(--foreground); }
+.loved-note { color: var(--primary); }
+.composer-hint { color: var(--energy); }
+.composer input { font-size: 16px; font-weight: 500; height: 40px; }
+.composer input::placeholder { color: var(--muted-foreground); font-weight: 500; }
+.send-button { width: 40px; height: 40px; }
+.customizer-description, .selected-option { font-size: 14px; font-weight: 500; }
+.selected-option { height: 22px; }
+.typing { height: auto; min-height: 50px; }
+.skeleton-title { height: 18px; }.skeleton-artist { height: 14px; }.skeleton-reason { height: 62px; }.skeleton-actions { height: 38px; }
+/* Room for four 220px cards in the results view. */
+.is-chatting .screen-content { width: min(100% - 48px, 960px); }
+@media (max-width: 600px) {
+  .brand { font-size: 19px; }
+  .greeting-section h1 { font-size: 36px; }
+  .chat-title, .loved-songs h2, .customizer-title { font-size: 20px; }
+  .bubble, .support-card p { font-size: 16px; }
+  .card-copy h2 { font-size: 20px; }
+  .mood-card { padding: 16px 14px; }
+  .song-card { flex-basis: 204px; }
+  .suggestion-row { flex-direction: column; overflow-x: visible; }
+  .suggestion-chip { flex: 0 0 auto; min-height: 44px; }
+  .eyebrow, .choice-hint { font-size: 13px; letter-spacing: .08em; }
+  .composer input { font-size: 16px; }
+  .composer-caption { font-size: 13px; }
+  .is-chatting .screen-content { width: calc(100% - 40px); }
+  .loved-actions button { padding: 0 12px; }
+}
+/* Larger type needs more room for results: slimmer header and spacing while the conversation is showing. */
+.is-chatting .top-bar { height: 68px; }
+.is-chatting .screen-content { margin-top: 16px; }
+.is-chatting .chat { margin-top: 12px; }
+.is-chatting .chat-head { padding: 8px 0 12px; }
+.is-chatting .composer-area { padding-top: 12px; padding-bottom: 14px; }
+.is-chatting .composer-caption { margin-top: 8px; }
+.is-chatting .loved-songs { margin-bottom: 8px; }
+@media (max-width: 600px) {
+  .is-chatting .top-bar { height: 56px; }
+  .is-chatting .screen-content { margin-top: 12px; }
+  .is-chatting .tab { height: 34px; }
+  .is-chatting .loved-songs a { padding: 6px 12px; }
+}
