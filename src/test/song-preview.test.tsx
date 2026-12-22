@@ -8,7 +8,6 @@ import { useSongPreview } from "@/hooks/use-song-preview";
 const song = { title: "Lose Yourself", artist: "Eminem", reason: "Pure focus." };
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-import { MOOD_IDS, moodIdFor } from "@/components/mood-cards";
 describe("iTunes song cards", () => {
   it("searches title and artist with song entity and one result", () => {
     const url = new URL(itunesSearchUrl("Crazy in Love", "Beyoncé & JAY-Z"));
@@ -43,14 +42,8 @@ describe("iTunes song cards", () => {
     card({}, true);
     await waitFor(() => expect(screen.queryByText("Finding artwork…")).not.toBeInTheDocument());
     expect(document.querySelector(".song-verification")).toBeNull();
-    expect(screen.getByTestId("song-fallback-art")).toBeInTheDocument();
-    expect(document.querySelector(".song-art .lucide-music-2")).toBeNull();
+    expect(document.querySelector(".song-art svg")).not.toBeNull();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
-  });
-  it("colours fallback art by the tapped mood and keeps one steady mood for typed requests", () => {
-    expect(moodIdFor("Something sunny for a drive with the windows down")).toBe("sunny");
-    expect(MOOD_IDS).toContain(moodIdFor("songs for baking bread"));
-    expect(moodIdFor("songs for baking bread")).toBe(moodIdFor("songs for baking bread"));
   });
 });
 

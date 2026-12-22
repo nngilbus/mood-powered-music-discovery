@@ -1,5 +1,4 @@
 # Current work
-- [x] Generate artwork for all ten moods and make the cards full-bleed image tiles.
-- [x] Large square covers on song cards with mood-coloured abstract fallback art.
-- [x] Spotty's reply as plain 20px text.
-- [x] Check in the browser on desktop and phone; run tests.
+- [x] Restore the earlier mood card design (colour gradients and big icons).
+- [x] Restore the earlier song cards (inset covers, music-note placeholder).
+- [x] Check in the browser; run tests.

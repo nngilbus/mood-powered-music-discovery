@@ -221,7 +221,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--foreground); ou
 /* Mood cards: flat colour, big icon, readable copy. */
 .mood-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 48px; text-align: left; }
 .mood-card { --mood-start: var(--mood-mellow-start); --mood-end: var(--mood-mellow-end); position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; text-align: left; height: 256px; padding: 24px; overflow: hidden; border-radius: 16px; border: 0; color: var(--mood-white); background: linear-gradient(125deg, var(--mood-start), var(--mood-end)); transition: transform 150ms ease; animation: mood-card-fade 280ms ease-out; }
-.mood-card::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, color-mix(in oklch, var(--mood-ink) 30%, transparent), transparent 28%, color-mix(in oklch, var(--mood-ink) 82%, transparent) 88%); }
+.mood-card::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, color-mix(in oklch, var(--mood-ink) 12%, transparent) 25%, color-mix(in oklch, var(--mood-ink) 66%, transparent)); }
 .mellow { --mood-start: var(--mood-mellow-start); --mood-end: var(--mood-mellow-end); }
 .dreamy { --mood-start: var(--mood-dreamy-start); --mood-end: var(--mood-dreamy-end); }
 .cozy { --mood-start: var(--mood-cozy-start); --mood-end: var(--mood-cozy-end); }
@@ -234,8 +234,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--foreground); ou
 .adventurous { --mood-start: var(--mood-adventurous-start); --mood-end: var(--mood-adventurous-end); }
 .card-top { position: relative; z-index: 2; }
 .mood-label { display: block; font-size: var(--text-note); font-weight: 700; line-height: 1; letter-spacing: .12em; }
-.mood-image { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 250ms ease; }
-.card-copy { position: relative; z-index: 2; margin-top: auto; }
+.mood-icon { position: absolute; z-index: 0; top: 16px; right: -16px; transform: rotate(-12deg); transition: transform 250ms ease; }
+.mood-icon svg { width: 120px; height: 120px; }
+.card-copy { position: relative; z-index: 2; margin-top: 32px; }
 .card-copy h2 { margin: 0 0 8px; font-size: var(--text-title); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
 .card-copy p { margin: 0; font-size: var(--text-body); font-weight: 500; line-height: 1.4; color: color-mix(in oklch, var(--mood-white) 85%, transparent); }
 .mood-artist-hint { display: block; max-width: calc(100% - 64px); margin-top: 16px; font-size: var(--text-note); font-weight: 500; line-height: 1.4; color: color-mix(in oklch, var(--mood-white) 85%, transparent); }
@@ -245,7 +246,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--foreground); ou
 @media (hover: hover) and (pointer: fine) {
   .mood-play { opacity: 0; transform: translateY(8px); }
   .mood-card:hover, .mood-card:focus-visible { transform: translateY(-4px); }
-  .mood-card:hover .mood-image, .mood-card:focus-visible .mood-image { transform: scale(1.04); }
+  .mood-card:hover .mood-icon, .mood-card:focus-visible .mood-icon { transform: rotate(-5deg) scale(1.08); }
   .mood-card:hover .mood-play, .mood-card:focus-visible .mood-play { opacity: 1; transform: translateY(0); }
   .song-card:not(.song-skeleton):hover { transform: translateY(-4px); }
 }
@@ -313,12 +314,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--foreground); ou
 .song-carousel-window { position: relative; min-width: 0; }
 .song-row { list-style: none; display: flex; gap: 16px; margin: 0; padding: 4px 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
 .song-row-fade { position: absolute; inset: 0 0 16px auto; width: 48px; background: linear-gradient(to right, transparent, var(--background)); pointer-events: none; }
-.song-card { flex: 0 0 224px; display: flex; flex-direction: column; padding: 16px; overflow: hidden; border-radius: 8px; background: var(--card); scroll-snap-align: start; transition: transform 150ms ease, opacity 150ms ease; }
+.song-card { flex: 0 0 224px; display: flex; flex-direction: column; padding: 16px; border-radius: 8px; background: var(--card); scroll-snap-align: start; transition: transform 150ms ease, opacity 150ms ease; }
 .song-card:last-child { scroll-snap-align: end; }
 .song-rejected { opacity: .4; }
-/* The cover fills the top of the card edge to edge; abstract art in the mood's colours sits under it. */
-.song-art { position: relative; aspect-ratio: 1; flex-shrink: 0; margin: -16px -16px 0; overflow: hidden; background: var(--mood-start); }
-.song-fallback-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.song-art { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 8px; display: grid; place-items: center; color: var(--muted-foreground); background: var(--accent); }
 .song-artwork { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
 .song-play { position: absolute; right: 8px; bottom: 8px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); }
 .song-preview-progress { position: absolute; inset: auto 0 0; height: 3px; background: color-mix(in oklch, var(--background) 65%, transparent); }
@@ -339,7 +338,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--foreground); ou
 .song-skeleton { gap: 8px; }
 .skeleton-shape { position: relative; overflow: hidden; border-radius: 4px; background: var(--accent); }
 .skeleton-shape::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, color-mix(in oklch, var(--foreground) 8%, transparent) 50%, transparent 80%); transform: translateX(-100%); animation: song-shimmer 1.6s ease-in-out infinite; }
-.skeleton-art { aspect-ratio: 1; flex-shrink: 0; margin: -16px -16px 0; border-radius: 0; }
+.skeleton-art { aspect-ratio: 1; border-radius: 8px; }
 .skeleton-title { width: 85%; height: 16px; margin-top: 8px; }
 .skeleton-artist { width: 60%; height: 16px; }
 .skeleton-reason { height: 56px; }
@@ -436,6 +435,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--foreground); ou
   *, *::before, *::after { transition: none !important; }
   .typing i, .spotty-reaction, .spotty-sprite, .spotty-sheet, .skeleton-shape::after, .mood-card { animation: none !important; }
   .mood-card:hover, .mood-card:focus-visible, .song-card:hover { transform: none !important; }
-  .mood-card:hover .mood-image, .mood-card:focus-visible .mood-image { transform: none; }
+  .mood-card:hover .mood-icon, .mood-card:focus-visible .mood-icon { transform: rotate(-12deg); }
   .composer-shake { animation-duration: 1ms; }
 }
