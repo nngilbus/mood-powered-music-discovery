@@ -193,12 +193,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--primary); o
 .brand-light { font-weight: 400; color: var(--muted-foreground); }
 .top-right { display: flex; align-items: center; gap: 22px; }
 .personal-label { color: var(--muted-foreground); font-size: 12px; }
-.profile { width: 35px; height: 35px; border-radius: 50%; display: grid; place-items: center; background: var(--mellow-surface); color: var(--mellow); border: 1px solid var(--border); font-size: 13px; font-weight: 600; }
 .screen-content { width: min(100% - 48px, 720px); margin: 36px auto 0; display: flex; flex: 1; flex-direction: column; }
 .tabs { display: flex; gap: 8px; align-self: center; }
 .tab { display: flex; align-items: center; justify-content: center; gap: 6px; height: 37px; padding: 0 21px; border: 1px solid transparent; border-radius: 30px; background: var(--secondary); color: var(--foreground); font-size: 12px; font-weight: 500; transition: background .2s, transform .2s; }
-.tab:hover { background: var(--accent); }
-.tab-active, .tab-active:hover { background: var(--primary); color: var(--primary-foreground); font-weight: 650; }
+.tab-active { background: var(--primary); color: var(--primary-foreground); font-weight: 650; }
 .spotty-intro { display: flex; gap: 9px; align-items: center; margin-top: 42px; }
 .spotty-image { width: 64px; height: 64px; flex-shrink: 0; overflow: hidden; border-radius: 50%; }
 .spotty-image img { max-width: none; width: 80px; height: 80px; margin: -8px; }
@@ -352,8 +350,8 @@ h1 span { color: var(--primary); }
 @keyframes spotty-tilt { 0%, 100% { transform: rotate(0); } 40%, 65% { transform: rotate(-16deg); } }
 @media (min-height: 1100px) and (min-width: 700px) { .discovery-screen { min-height: 1000px; height: 100svh; max-height: 1200px; }.greeting-section { margin-top: 80px; } }
 @media (max-width: 600px) {
-  .top-bar { height: 77px; margin: 0 24px; }.brand { font-size: 16px; gap: 8px; }.brand > svg { width: 21px; }.personal-label { display: none; }.profile { height: 31px; width: 31px; }
-  .screen-content { margin-top: 24px; width: calc(100% - 40px); }.tabs { align-self: flex-start; gap: 7px; width: 100%; }.tab { padding: 0 16px; height: 36px; font-size: 11px; flex: 1; }.tab:last-child { flex: 1.2; }
+  .top-bar { height: 77px; margin: 0 24px; }.brand { font-size: 16px; gap: 8px; }.brand > svg { width: 21px; }.personal-label { display: none; }
+  .screen-content { margin-top: 24px; width: calc(100% - 40px); }.tabs { align-self: flex-start; }.tab { padding: 0 16px; height: 36px; font-size: 11px; }
   .spotty-intro { margin-top: 27px; }.spotty-image { width: 56px; height: 56px; }.spotty-image img { width: 72px; height: 72px; }.spotty-name { font-size: 11px; }.spotty-caption { font-size: 10px; }
   .greeting-section { margin-top: 43px; }h1 { font-size: 34px; letter-spacing: -1.35px; line-height: 1.2; margin-top: 21px; }.greeting-subtitle { font-size: 12px; }.eyebrow { font-size: 8px; letter-spacing: 2px; }.desktop-break { display: none; }
   .mood-cards { gap: 12px; margin-top: 32px; }.mood-card { padding: 18px 16px; min-height: 207px; border-radius: 13px; }.card-copy h2 { font-size: 18px; }.card-copy p { font-size: 11px; }.card-copy { margin-top: 27px; }.mood-icon svg { width: 22px; }.energy-art { right: 5px; opacity: .7; }.mellow-art { right: -49px; }
@@ -405,3 +403,23 @@ h1 span { color: var(--primary); }
 .customizer-done { border: 0; background: var(--primary); color: var(--primary-foreground); }
 @media (max-width: 600px) { .spotty-avatar-button:not(.avatar-small) { width: 56px; height: 56px; }.spotty-sheet { padding-left: 22px; padding-right: 22px; }.avatar-option { width: 56px; height: 56px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; }.typing i, .spotty-reaction, .spotty-sheet, .skeleton-shape::after { animation: none !important; }.mood-card:hover, .song-card:hover { transform: none !important; } }
+
+/* Crisis support, loved-song actions and empty-input nudge */
+.support-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px 12px; margin: 4px 0 12px; padding: 14px 16px; border: 1px solid var(--primary); border-radius: 14px; background: color-mix(in oklch, var(--primary) 14%, var(--card)); color: var(--foreground); }
+.support-card > svg { color: var(--primary); margin-top: 1px; }
+.support-card p { margin: 0; font-size: 13px; line-height: 1.5; font-weight: 500; }
+.support-card p a { color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.support-call { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 22px; background: var(--primary); color: var(--primary-foreground); font-size: 12px; font-weight: 650; text-decoration: none; }
+.support-card a:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+.loved-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; }
+.loved-songs .loved-head h2 { margin: 0; }
+.loved-actions { display: flex; gap: 6px; }
+.loved-actions button { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border: 1px solid var(--border); border-radius: 14px; background: transparent; color: var(--foreground); font-size: 10px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.loved-actions button:hover { border-color: var(--primary); color: var(--primary); }
+.loved-actions button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.loved-note { margin: 0; font-size: 10px; line-height: 1.4; color: var(--primary); }
+.loved-note:not(:empty) { margin-bottom: 6px; }
+.composer-shake { animation: composer-shake .36s ease-in-out; border-color: var(--energy); }
+.composer-hint { color: var(--energy); }
+@keyframes composer-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .composer-shake { animation-duration: 1ms; } }

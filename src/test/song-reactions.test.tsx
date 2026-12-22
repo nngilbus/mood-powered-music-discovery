@@ -6,7 +6,7 @@ import { Route } from "@/routes/index";
 import { SongCard } from "@/components/song-card";
 import { songKey } from "@/lib/spotty";
 
-const { ask, navigate } = vi.hoisted(() => ({ ask: vi.fn(), navigate: vi.fn() }));
+const { ask } = vi.hoisted(() => ({ ask: vi.fn() }));
 vi.mock("@/lib/spotty.functions", () => ({ getSpottyPicks: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: () => ask }));
 const song = { title: "Lose Yourself", artist: "Eminem", reason: "Pure focus." };
@@ -19,8 +19,6 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers(); ask.mockR
 
 describe("Song reactions", () => {
   it("adds loved songs once and removes them when rejected while keeping reaction context", async () => {
-    vi.spyOn(Route, "useSearch").mockReturnValue({ tab: "Discover" });
-    vi.spyOn(Route, "useNavigate").mockReturnValue(navigate);
     Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
     ask.mockResolvedValue({ ok: true, reply: "Let's find your energy.", songs: [song] });
     const component = Route.options.component;

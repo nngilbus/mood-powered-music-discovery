@@ -40,7 +40,6 @@ export function SongCard({ song, index, reaction, onReact, player }: {
       </div>
       {lookup.isPending && <span className="song-verification">Finding artwork…</span>}
       {lookup.isSuccess && !match && <span className="song-verification">Couldn't verify this song</span>}
-      {lookup.isError && <span className="song-verification">Couldn't check iTunes right now</span>}
       {match && !match.preview && <span className="song-verification">No preview available</span>}
       {active && player.error && <span className="song-verification" role="status">{player.error}</span>}
       <h3 className="song-title">{song.title}</h3>

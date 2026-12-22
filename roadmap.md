@@ -1,4 +1,7 @@
 # Current work
-- [x] Add greeting glow and 150ms card lifts.
-- [x] Show shimmering song skeletons and Spotty loading text.
-- [x] Check loading, completed results, and reduced-motion on desktop and phone.
+- [x] Crisis support card with tel:988 and at most 3 gentle songs.
+- [x] Single Discover pill; remove top-right avatar.
+- [x] Lesser-known artist rule in song picking.
+- [x] No label when the iTunes lookup fails.
+- [x] Copy list and Open all in Spotify in Loved songs.
+- [x] New placeholder before results; empty-box shake and hint.

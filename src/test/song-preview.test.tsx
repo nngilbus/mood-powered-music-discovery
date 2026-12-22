@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, renderHook, screen, act } from "@testing-library/react";
+import { cleanup, fireEvent, render, renderHook, screen, act, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseItunesSong, itunesSearchUrl } from "@/lib/itunes";
@@ -38,10 +38,12 @@ describe("iTunes song cards", () => {
     expect(await screen.findByText("Couldn't verify this song")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Play preview/ })).not.toBeInTheDocument();
   });
-  it("distinguishes an API failure from a missing song", async () => {
+  it("shows no label when the iTunes lookup fails, only the placeholder", async () => {
     card({}, true);
-    expect(await screen.findByText("Couldn't check iTunes right now")).toBeInTheDocument();
-    expect(screen.queryByText("Couldn't verify this song")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Finding artwork…")).not.toBeInTheDocument());
+    expect(document.querySelector(".song-verification")).toBeNull();
+    expect(document.querySelector(".song-art svg")).not.toBeNull();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 });
 
