@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildSpottyFrame, PIXEL, SPRITE_SIZE, spottyPalette, spottySpriteSheet } from "@/lib/spotty-sprite";
+import { buildSpottyFrame, EYE_COLORS, HAIR_COLORS, PIXEL, shadowOf, SPRITE_SIZE, spottyPalette, spottySpriteSheet } from "@/lib/spotty-sprite";
 
-const base = { skin: 0, hair: 0, brows: 0, eyes: 0 };
+const base = { skin: 0, hair: 0, brows: 0, eyes: 0, hairColor: 1, eyeColor: 0 };
 const counts = { skin: 8, hair: 8, brows: 6, eyes: 6 } as const;
 const text = (grid: Uint8Array) => Array.from(grid).join("");
 
@@ -36,5 +36,36 @@ describe("pixel-art Spotty", () => {
   it("has a second idle frame that differs from the resting one, for every look", () => {
     for (let eyes = 0; eyes < counts.eyes; eyes++) expect(text(buildSpottyFrame({ ...base, eyes }, 1))).not.toBe(text(buildSpottyFrame({ ...base, eyes }, 0)));
     expect(spottySpriteSheet(base)).toMatch(/^data:image\/png;base64,/);
+  });
+  it("offers the ten hair colours and eight eye colours, each flat with one shadow shade, defaulting to Dark brown", () => {
+    expect(HAIR_COLORS.map((color) => `${color.name} ${color.hex}`)).toEqual(["Black #1C1C1C", "Dark brown #3B2A20", "Brown #6B4423", "Auburn #8D3B1F", "Ginger #C8642B", "Blonde #E3C16F", "Platinum #E8E4D9", "Gray #9A9A9A", "Pink #F38BB8", "Blue #4A7BF7"]);
+    expect(EYE_COLORS.map((color) => `${color.name} ${color.hex}`)).toEqual(["Dark brown #3D2314", "Brown #7A4A26", "Hazel #8E7A3B", "Green #3F8F4F", "Blue #3A78C2", "Gray #8A96A3", "Amber #C98A2B", "Violet #7B5BC9"]);
+    expect(spottyPalette(0)[PIXEL.hair]).toBe("#3b2a20");
+    expect(spottyPalette(0)[PIXEL.iris]).toBe("#3d2314");
+    HAIR_COLORS.forEach((color, index) => {
+      const palette = spottyPalette(0, index, 0);
+      expect(palette[PIXEL.hair]).toBe(color.hex.toLowerCase());
+      expect(palette[PIXEL.hairLight]).toBe(color.hex.toLowerCase());
+      expect(palette[PIXEL.hairShadow]).toBe(shadowOf(color.hex.toLowerCase()));
+    });
+    EYE_COLORS.forEach((color, index) => {
+      const palette = spottyPalette(0, 1, index);
+      expect(palette[PIXEL.iris]).toBe(color.hex.toLowerCase());
+      expect(palette[PIXEL.irisShadow]).toBe(shadowOf(color.hex.toLowerCase()));
+    });
+  });
+  it("draws brows in the hair colour, on every hairstyle and brow shape", () => {
+    for (let brows = 0; brows < counts.brows; brows++) expect(buildSpottyFrame({ ...base, brows })).toContain(PIXEL.hair);
+    // With no hair, the only hair-coloured pixels are the brows.
+    expect(Array.from(buildSpottyFrame(base)).filter((pixel) => pixel === PIXEL.hair).length).toBe(8);
+  });
+  it("shows the eye colour on every eye style: as the iris when open, as the eyelid line when closed or smiling", () => {
+    for (let eyes = 0; eyes < counts.eyes; eyes++) for (const frame of [0, 1] as const) expect(buildSpottyFrame({ ...base, eyes }, frame)).toContain(PIXEL.iris);
+    const at = (grid: Uint8Array, x: number, y: number) => grid[y * SPRITE_SIZE + x];
+    const crescents = buildSpottyFrame({ ...base, eyes: 2 });
+    for (const [x, y] of [[10, 17], [11, 16], [12, 16], [13, 17]] as const) expect(at(crescents, x, y)).toBe(PIXEL.iris);
+    const dots = buildSpottyFrame({ ...base, eyes: 0 });
+    expect(at(dots, 11, 17)).toBe(PIXEL.iris);
+    expect(at(dots, 11, 16)).toBe(PIXEL.irisShadow);
   });
 });

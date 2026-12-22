@@ -1,9 +1,9 @@
 // Pixel-art Spotty: a 32x32 sprite drawn block by block, with a two-frame idle sheet.
 export const SPRITE_SIZE = 32;
-export type SpriteLook = { skin: number; hair: number; brows: number; eyes: number };
+export type SpriteLook = { skin: number; hair: number; brows: number; eyes: number; hairColor: number; eyeColor: number };
 
 // Palette indexes. 0 is transparent; every colour family has base, shadow and highlight.
-export const PIXEL = { clear: 0, outline: 1, skin: 2, skinShadow: 3, skinLight: 4, hair: 5, hairShadow: 6, hairLight: 7, green: 8, greenShadow: 9, greenLight: 10, ink: 11, glint: 12 } as const;
+export const PIXEL = { clear: 0, outline: 1, skin: 2, skinShadow: 3, skinLight: 4, hair: 5, hairShadow: 6, hairLight: 7, green: 8, greenShadow: 9, greenLight: 10, ink: 11, glint: 12, iris: 13, irisShadow: 14 } as const;
 
 const SKIN_TONES: readonly (readonly [string, string, string])[] = [
   ["#f2a24b", "#cc7729", "#ffc780"],
@@ -15,11 +15,31 @@ const SKIN_TONES: readonly (readonly [string, string, string])[] = [
   ["#7a5139", "#5a3725", "#956b52"],
   ["#5a3b2c", "#40271b", "#76533f"],
 ];
-const FIXED_COLORS = { outline: "#09070d", hair: "#4a3222", hairShadow: "#2a1b12", hairLight: "#7d5a3c", green: "#1db954", greenShadow: "#12813a", greenLight: "#74eca0", ink: "#1a100d", glint: "#ffffff" } as const;
+export type ColorChoice = { name: string; hex: string };
+/** Hair colours; brows always take the same colour. Index 1 (Dark brown) is the default. */
+export const HAIR_COLORS: readonly ColorChoice[] = [
+  { name: "Black", hex: "#1C1C1C" }, { name: "Dark brown", hex: "#3B2A20" }, { name: "Brown", hex: "#6B4423" }, { name: "Auburn", hex: "#8D3B1F" }, { name: "Ginger", hex: "#C8642B" },
+  { name: "Blonde", hex: "#E3C16F" }, { name: "Platinum", hex: "#E8E4D9" }, { name: "Gray", hex: "#9A9A9A" }, { name: "Pink", hex: "#F38BB8" }, { name: "Blue", hex: "#4A7BF7" },
+];
+/** Eye colours. Index 0 (Dark brown) is the default. */
+export const EYE_COLORS: readonly ColorChoice[] = [
+  { name: "Dark brown", hex: "#3D2314" }, { name: "Brown", hex: "#7A4A26" }, { name: "Hazel", hex: "#8E7A3B" }, { name: "Green", hex: "#3F8F4F" },
+  { name: "Blue", hex: "#3A78C2" }, { name: "Gray", hex: "#8A96A3" }, { name: "Amber", hex: "#C98A2B" }, { name: "Violet", hex: "#7B5BC9" },
+];
+export const DEFAULT_HAIR_COLOR = 1;
+export const DEFAULT_EYE_COLOR = 0;
+/** The single shadow shade for a flat colour: the same hue, darker. */
+export function shadowOf(hex: string, amount = 0.6): string {
+  return `#${[1, 3, 5].map((start) => Math.round(parseInt(hex.slice(start, start + 2), 16) * amount).toString(16).padStart(2, "0")).join("")}`;
+}
+const FIXED_COLORS = { outline: "#09070d", green: "#1db954", greenShadow: "#12813a", greenLight: "#74eca0", ink: "#1a100d", glint: "#ffffff" } as const;
 
-export function spottyPalette(skin: number): string[] {
+export function spottyPalette(skin: number, hairColor = DEFAULT_HAIR_COLOR, eyeColor = DEFAULT_EYE_COLOR): string[] {
   const tone = SKIN_TONES[skin] ?? SKIN_TONES[0]!;
-  return ["#000000", FIXED_COLORS.outline, tone[0], tone[1], tone[2], FIXED_COLORS.hair, FIXED_COLORS.hairShadow, FIXED_COLORS.hairLight, FIXED_COLORS.green, FIXED_COLORS.greenShadow, FIXED_COLORS.greenLight, FIXED_COLORS.ink, FIXED_COLORS.glint];
+  const hair = (HAIR_COLORS[hairColor] ?? HAIR_COLORS[DEFAULT_HAIR_COLOR]!).hex.toLowerCase();
+  const iris = (EYE_COLORS[eyeColor] ?? EYE_COLORS[DEFAULT_EYE_COLOR]!).hex.toLowerCase();
+  // Hair and eyes are flat: one colour and one shadow shade (the hair highlight slot repeats the flat colour).
+  return ["#000000", FIXED_COLORS.outline, tone[0], tone[1], tone[2], hair, shadowOf(hair), hair, FIXED_COLORS.green, FIXED_COLORS.greenShadow, FIXED_COLORS.greenLight, FIXED_COLORS.ink, FIXED_COLORS.glint, iris, shadowOf(iris)];
 }
 
 const CX = 15.5;
@@ -57,12 +77,13 @@ const BROWS: readonly { left: readonly Dot[]; right?: readonly Dot[] }[] = [
   { left: [[11, 12], [12, 12]] },
 ];
 const CLOSED: readonly Dot[] = [[10, 17], [11, 17], [12, 17], [13, 17]];
-const EYES: readonly { left: readonly Dot[]; right?: readonly Dot[]; glint?: readonly Dot[]; blinks: boolean }[] = [
+// `lid` marks closed or smiling eyes, drawn as one eyelid line; `pupil` is a dark centre on the biggest eyes.
+const EYES: readonly { left: readonly Dot[]; right?: readonly Dot[]; glint?: readonly Dot[]; pupil?: readonly Dot[]; lid?: boolean; blinks: boolean }[] = [
   { left: [[11, 16], [12, 16], [11, 17], [12, 17]], blinks: true },
   { left: [[11, 15], [12, 15], [11, 16], [12, 16], [11, 17], [12, 17]], blinks: true },
-  { left: [[10, 17], [11, 16], [12, 16], [13, 17]], blinks: false },
+  { left: [[10, 17], [11, 16], [12, 16], [13, 17]], lid: true, blinks: false },
   { left: [[10, 16], [11, 16], [12, 16], [13, 16], [11, 17], [12, 17]], blinks: false },
-  { left: [[10, 15], [11, 15], [12, 15], [10, 16], [11, 16], [12, 16], [10, 17], [11, 17], [12, 17]], right: [[19, 15], [20, 15], [21, 15], [19, 16], [20, 16], [21, 16], [19, 17], [20, 17], [21, 17]], glint: [[10, 15], [19, 15]], blinks: true },
+  { left: [[10, 15], [11, 15], [12, 15], [10, 16], [11, 16], [12, 16], [10, 17], [11, 17], [12, 17]], right: [[19, 15], [20, 15], [21, 15], [19, 16], [20, 16], [21, 16], [19, 17], [20, 17], [21, 17]], glint: [[10, 15], [19, 15]], pupil: [[11, 16], [20, 16]], blinks: true },
   { left: [[11, 16], [12, 16], [11, 17], [12, 17]], right: [[18, 17], [19, 17], [20, 17], [21, 17]], blinks: true },
 ];
 const SMILE: readonly Dot[] = [[12, 21], [13, 22], [14, 22], [15, 22], [16, 22], [17, 22], [18, 22], [19, 21]];
@@ -102,11 +123,19 @@ export function buildSpottyFrame(look: SpriteLook, frame: 0 | 1 = 0): Uint8Array
     set(x, y, d > 11.5 && x < CX + 3 ? PIXEL.greenLight : x > CX + 7 ? PIXEL.greenShadow : PIXEL.green);
   }
 
-  for (const [x, y] of both(BROWS[look.brows] ?? BROWS[0]!)) if (get(x, y) < PIXEL.hair || get(x, y) > PIXEL.hairLight) set(x, y, PIXEL.ink);
+  for (const [x, y] of both(BROWS[look.brows] ?? BROWS[0]!)) if (get(x, y) < PIXEL.hair || get(x, y) > PIXEL.hairLight) set(x, y, PIXEL.hair); // brows match the hair colour
   const eyes = EYES[look.eyes] ?? EYES[0]!;
-  if (frame === 1 && eyes.blinks) for (const [x, y] of both({ left: CLOSED.slice(1, 3) })) set(x, y, PIXEL.ink);
+  if (frame === 1 && eyes.blinks) for (const [x, y] of both({ left: CLOSED.slice(1, 3) })) set(x, y, PIXEL.iris);
   else {
-    for (const [x, y] of both(eyes)) set(x, y, PIXEL.ink);
+    const right = eyes.right ?? eyes.left.map(([x, y]) => [mirror(x), y] as const);
+    for (const eye of [eyes.left, right]) {
+      const rows = eye.map(([, y]) => y);
+      const top = Math.min(...rows);
+      // An open eye is the iris colour with its shadow shade along the top; an eyelid line is the plain colour.
+      const open = !eyes.lid && Math.max(...rows) > top;
+      for (const [x, y] of eye) set(x, y, open && y === top ? PIXEL.irisShadow : PIXEL.iris);
+    }
+    for (const [x, y] of eyes.pupil ?? []) set(x, y, PIXEL.ink);
     for (const [x, y] of eyes.glint ?? []) set(x, y, PIXEL.glint);
   }
   for (const [x, y] of SMILE) set(x, y, PIXEL.ink);
@@ -167,7 +196,7 @@ export function encodeIndexedPng(width: number, height: number, pixels: Uint8Arr
 const sheetCache = new Map<string, string>();
 /** A 64x32 sprite sheet: the resting frame on the left, the idle beat on the right. */
 export function spottySpriteSheet(look: SpriteLook): string {
-  const key = `${look.skin}-${look.hair}-${look.brows}-${look.eyes}`;
+  const key = `${look.skin}-${look.hair}-${look.brows}-${look.eyes}-${look.hairColor}-${look.eyeColor}`;
   const cached = sheetCache.get(key);
   if (cached) return cached;
   const size = SPRITE_SIZE;
@@ -176,8 +205,8 @@ export function spottySpriteSheet(look: SpriteLook): string {
     const grid = buildSpottyFrame(look, frame);
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) sheet[y * size * 2 + frame * size + x] = grid[y * size + x] ?? 0;
   });
-  const url = encodeIndexedPng(size * 2, size, sheet, spottyPalette(look.skin));
-  if (sheetCache.size >= 96) sheetCache.clear();
+  const url = encodeIndexedPng(size * 2, size, sheet, spottyPalette(look.skin, look.hairColor, look.eyeColor));
+  if (sheetCache.size >= 160) sheetCache.clear();
   sheetCache.set(key, url);
   return url;
 }
