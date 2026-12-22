@@ -181,6 +181,7 @@
   --ring: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
   --text-display: 48px; --text-title: 24px; --text-reply: 20px; --text-body: 16px; --text-note: 13px;
   --mood-ink: oklch(0 0 0);
   --mood-white: var(--foreground);
@@ -243,11 +244,43 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--foreground); ou
 .mood-play { position: absolute; z-index: 3; bottom: 24px; right: 24px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); transition: opacity 150ms ease, transform 150ms ease; }
 .mood-play svg { margin-left: 3px; }
 @keyframes mood-card-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Icon moves animate rotate / translate / scale separately so they add to the icon's resting tilt. */
+@keyframes mood-hop { 40% { translate: 0 -6px; } }
+@keyframes mood-nudge { 50% { translate: 2px 0; } }
+@keyframes mood-sway { from { rotate: -8deg; } to { rotate: 10deg; } }
+@keyframes mood-float { from { translate: -8px 4px; } to { translate: 8px -6px; } }
+@keyframes mood-rock { from { rotate: -14deg; } to { rotate: 14deg; } }
+@keyframes mood-wiggle { 25% { rotate: -5deg; } 75% { rotate: 5deg; } }
+@keyframes mood-beat { 15% { scale: 1.16; } 30% { scale: 1; } 45% { scale: 1.1; } 60% { scale: 1; } }
+@keyframes mood-jolt { 10% { translate: -4px 2px; rotate: -6deg; } 20% { translate: 4px -2px; rotate: 6deg; } 30% { translate: -3px 0; rotate: -3deg; } 40% { translate: 0 0; rotate: 0deg; } }
+@keyframes mood-spin { to { rotate: 360deg; } }
+@keyframes mood-twinkle { 50% { scale: .86; rotate: 14deg; } }
+@keyframes mood-bounce { from { translate: 0 6px; } to { translate: 0 -10px; } }
+@keyframes mood-needle { 20% { rotate: 28deg; } 45% { rotate: -18deg; } 65% { rotate: 10deg; } 82% { rotate: -4deg; } }
+.mood-cards .mood-card:active { transform: scale(.97); transition-duration: 100ms; }
 @media (hover: hover) and (pointer: fine) {
   .mood-play { opacity: 0; transform: translateY(8px); }
   .mood-card:hover, .mood-card:focus-visible { transform: translateY(-4px); }
-  .mood-card:hover .mood-icon, .mood-card:focus-visible .mood-icon { transform: rotate(-5deg) scale(1.08); }
-  .mood-card:hover .mood-play, .mood-card:focus-visible .mood-play { opacity: 1; transform: translateY(0); }
+  .mood-card:hover .mood-icon, .mood-card:focus-visible .mood-icon { transform: rotate(-5deg) scale(1.12); }
+  .mood-card:hover .mood-play, .mood-card:focus-visible .mood-play { opacity: 1; transform: translateY(0) scale(1); }
+  /* Playful hover: the card springs up, the copy hops, and each mood's icon does its own little move. */
+  .mood-play { transform: translateY(8px) scale(.6); }
+  .mood-card, .mood-icon, .mood-play { transition-timing-function: var(--ease-spring); }
+  .mood-card { transition-duration: 300ms; }
+  .mood-icon { transition-duration: 450ms; }
+  .mood-play { transition-duration: 350ms; }
+  .mood-card:hover .card-copy h2, .mood-card:focus-visible .card-copy h2 { animation: mood-hop 450ms var(--ease-spring); }
+  .mood-card:hover .mood-play svg, .mood-card:focus-visible .mood-play svg { animation: mood-nudge 900ms ease-in-out 350ms infinite; }
+  .mood-card.mellow:is(:hover, :focus-visible) .mood-icon { animation: mood-sway 1.8s ease-in-out infinite alternate; }
+  .mood-card.dreamy:is(:hover, :focus-visible) .mood-icon { animation: mood-float 2.4s ease-in-out infinite alternate; }
+  .mood-card.cozy:is(:hover, :focus-visible) .mood-icon { animation: mood-rock 2s ease-in-out infinite alternate; }
+  .mood-card.nostalgic:is(:hover, :focus-visible) .mood-icon { animation: mood-wiggle 700ms ease-in-out infinite; }
+  .mood-card.heartfelt:is(:hover, :focus-visible) .mood-icon { animation: mood-beat 1.1s ease-in-out infinite; }
+  .mood-card.energizing:is(:hover, :focus-visible) .mood-icon { animation: mood-jolt 900ms ease-in-out infinite; }
+  .mood-card.sunny:is(:hover, :focus-visible) .mood-icon { animation: mood-spin 8s linear infinite; }
+  .mood-card.confident:is(:hover, :focus-visible) .mood-icon { animation: mood-twinkle 1.2s ease-in-out infinite; }
+  .mood-card.danceable:is(:hover, :focus-visible) .mood-icon { animation: mood-bounce 600ms var(--ease-spring) infinite alternate; }
+  .mood-card.adventurous:is(:hover, :focus-visible) .mood-icon { animation: mood-needle 2.2s ease-in-out infinite; }
   .song-card:not(.song-skeleton):hover { transform: translateY(-4px); }
 }
 
@@ -436,5 +469,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--foreground); ou
   .typing i, .spotty-reaction, .spotty-sprite, .spotty-sheet, .skeleton-shape::after, .mood-card { animation: none !important; }
   .mood-card:hover, .mood-card:focus-visible, .song-card:hover { transform: none !important; }
   .mood-card:hover .mood-icon, .mood-card:focus-visible .mood-icon { transform: rotate(-12deg); }
+  .mood-card .mood-icon, .mood-card .card-copy h2, .mood-card .mood-play svg { animation: none !important; }
+  .mood-cards .mood-card:active { transform: none; }
   .composer-shake { animation-duration: 1ms; }
 }

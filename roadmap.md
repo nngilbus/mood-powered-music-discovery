@@ -1,4 +1,3 @@
 # Current work
-- [x] Restore the earlier mood card design (colour gradients and big icons).
-- [x] Restore the earlier song cards (inset covers, music-note placeholder).
-- [x] Check in the browser; run tests.
+- [x] Add playful, springy hover motion to the mood cards with a unique icon move per mood.
+- [x] Check hover, press and reduced motion in the browser.
