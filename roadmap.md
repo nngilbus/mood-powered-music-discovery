@@ -1,4 +1,5 @@
 # Current work
-- [x] Remove the pill row, tagline, labels, divider, pause button, footer, glows and patterns.
-- [x] One green accent, four type sizes, 8px spacing, plain controls with heart and X icon buttons.
-- [x] Check desktop and phone in the browser; run tests.
+- [x] Generate artwork for all ten moods and make the cards full-bleed image tiles.
+- [x] Large square covers on song cards with mood-coloured abstract fallback art.
+- [x] Spotty's reply as plain 20px text.
+- [x] Check in the browser on desktop and phone; run tests.

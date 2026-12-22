@@ -10,7 +10,7 @@ import { SongCard } from "@/components/song-card";
 import { SongCarousel } from "@/components/song-carousel";
 import { useSongPreview } from "@/hooks/use-song-preview";
 import { MoodSuggestions } from "@/components/mood-suggestions";
-import { INITIAL_MOOD_PAIR, MoodCards, lastMoodPair, nextMoodPair, rememberMoodPair, type MoodPair } from "@/components/mood-cards";
+import { INITIAL_MOOD_PAIR, MoodCards, moodIdFor, lastMoodPair, nextMoodPair, rememberMoodPair, type MoodPair } from "@/components/mood-cards";
 import { SpottyAvatar, SpottyCustomizer, useSpottyLook } from "@/components/spotty-customizer";
 
 export const Route = createFileRoute("/")({
@@ -151,7 +151,7 @@ function DiscoveryMode() {
                       <div className="skeleton-shape skeleton-art" /><div className="skeleton-shape skeleton-title" /><div className="skeleton-shape skeleton-artist" /><div className="skeleton-shape skeleton-reason" /><div className="skeleton-shape skeleton-actions" />
                     </li>)}</ul>
                   </div>}
-                  {turn.songs && turn.songs.length > 0 && <SongCarousel count={turn.songs.length} label={`Songs for: ${turn.text}`}>{turn.songs.map((song, index) => <SongCard key={`${song.title}-${song.artist}-${index}`} song={song} index={index} reaction={preferences.find((item) => songKey(item) === songKey(song))?.reaction} onReact={reactToSong} player={player} />)}</SongCarousel>}
+                  {turn.songs && turn.songs.length > 0 && <SongCarousel count={turn.songs.length} label={`Songs for: ${turn.text}`}>{turn.songs.map((song, index) => <SongCard key={`${song.title}-${song.artist}-${index}`} song={song} index={index} reaction={preferences.find((item) => songKey(item) === songKey(song))?.reaction} onReact={reactToSong} player={player} mood={moodIdFor(originalMood)} />)}</SongCarousel>}
                   {turn.songs && turn.songs.length > 0 && <p className="results-note">Spotty picks songs from what you tell it, not your listening history.</p>}
                 </div>
               ))}

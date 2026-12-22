@@ -1,13 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, Heart, Music2, Pause, Play, X } from "lucide-react";
+import { ExternalLink, Heart, Pause, Play, X } from "lucide-react";
 import { lookupItunesSong } from "@/lib/itunes";
 import { songKey, spotifySearchUrl, type Song, type SongPreference } from "@/lib/spotty";
 import type { SongPreviewPlayer } from "@/hooks/use-song-preview";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-export function SongCard({ song, index, reaction, onReact, player }: {
-  song: Song; index: number; reaction: SongPreference["reaction"] | undefined;
+/** Abstract cover in the mood's colours, different for every song; sits under the real cover and shows whenever that is missing. */
+function FallbackArt({ seed }: { seed: string }) {
+  let hash = 7;
+  for (const character of seed) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+  const pick = (shift: number, range: number) => (hash >>> shift) % range;
+  return (
+    <svg className="song-fallback-art" data-testid="song-fallback-art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="100" height="100" fill="var(--mood-start)" />
+      <circle cx={10 + pick(0, 40)} cy={70 + pick(3, 30)} r={38 + pick(6, 20)} fill="var(--mood-end)" />
+      <circle cx={60 + pick(9, 40)} cy={pick(12, 40)} r={22 + pick(15, 18)} fill="var(--mood-white)" opacity=".22" />
+      <circle cx={55 + pick(18, 35)} cy={55 + pick(21, 35)} r={12 + pick(24, 14)} fill="var(--mood-ink)" opacity=".28" />
+      <rect x={pick(5, 60)} y={pick(11, 60)} width={30 + pick(17, 30)} height="5" rx="2.5" fill="var(--mood-white)" opacity=".5" transform={`rotate(${-35 + pick(2, 70)} 50 50)`} />
+    </svg>
+  );
+}
+
+export function SongCard({ song, index, reaction, onReact, player, mood = "mellow" }: {
+  song: Song; index: number; mood?: string; reaction: SongPreference["reaction"] | undefined;
   onReact: (song: Song, reaction: SongPreference["reaction"]) => void; player: SongPreviewPlayer;
 }) {
   const lookup = useQuery({ queryKey: ["itunes-song", songKey(song)],
@@ -28,10 +44,9 @@ export function SongCard({ song, index, reaction, onReact, player }: {
   const match = lookup.data;
   return (
     <li className={`song-card ${reaction === "reject" ? "song-rejected" : ""}`} data-testid="song-card">
-      <div className={`song-art song-art-${index % 4}`}>
-        {match?.artwork && !imageFailed
-          ? <img className="song-artwork" src={match.artwork} alt={`Artwork for ${song.title} by ${song.artist}`} width={600} height={600} loading="lazy" onError={() => setImageFailed(true)} />
-          : <Music2 size={30} strokeWidth={1.4} aria-hidden="true" />}
+      <div className={`song-art ${mood}`} data-index={index}>
+        <FallbackArt seed={songKey(song)} />
+        {match?.artwork && !imageFailed && <img className="song-artwork" src={match.artwork} alt={`Artwork for ${song.title} by ${song.artist}`} width={600} height={600} loading="lazy" onError={() => setImageFailed(true)} />}
         {match?.preview && <>
           <button type="button" className="song-play" aria-label={`${playing ? "Pause" : "Play"} preview: ${song.title} by ${song.artist}`} aria-pressed={playing} onClick={() => { void player.toggle(songKey(song), match.preview!); }}>
             {playing ? <Pause size={16} fill="currentColor" aria-hidden="true" /> : <Play size={16} fill="currentColor" aria-hidden="true" />}
