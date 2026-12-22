@@ -133,9 +133,14 @@ function DiscoveryMode() {
                   <div className="bubble-row spotty-row">
                     <SpottyAvatar look={look} onOpen={openCustomizer} small />
                     {turn.status === "typing"
-                      ? <div className="bubble spotty-bubble typing" role="status" aria-label="Spotty is typing"><i /><i /><i /></div>
+                      ? <div className="bubble spotty-bubble typing" role="status" aria-label="Spotty is typing"><span>Finding your sound...</span><i /><i /><i /></div>
                       : <p className={`bubble spotty-bubble ${turn.status === "error" ? "bubble-error" : ""}`} data-testid="spotty-reply">{turn.reply}</p>}
                   </div>
+                  {turn.status === "typing" && <div className="song-skeletons" data-testid="song-skeletons" aria-label="Loading song recommendations" aria-busy="true">
+                    <ul className="song-row" aria-hidden="true">{Array.from({ length: 7 }, (_, index) => <li className="song-card song-skeleton" key={index}>
+                      <div className="skeleton-shape skeleton-art" /><div className="skeleton-shape skeleton-title" /><div className="skeleton-shape skeleton-artist" /><div className="skeleton-shape skeleton-reason" /><div className="skeleton-shape skeleton-actions" />
+                    </li>)}</ul>
+                  </div>}
                   {turn.songs && <SongCarousel count={turn.songs.length} label={`Songs for: ${turn.text}`}>{turn.songs.map((song, index) => <SongCard key={`${song.title}-${song.artist}-${index}`} song={song} index={index} reaction={preferences.find((item) => songKey(item) === songKey(song))?.reaction} onReact={reactToSong} player={player} />)}</SongCarousel>}
                   {turn.songs && <p className="results-note">Spotty picks songs from what you tell it, not your listening history.</p>}
                 </div>

@@ -1,4 +1,4 @@
 # Current work
-- [x] Replace Spotify pills with small links and retain image preview controls.
-- [x] Add Loved songs strip and brief rejection feedback with dimmed cards.
-- [x] Test reactions and check desktop and phone layouts.
+- [x] Add greeting glow and 150ms card lifts.
+- [x] Show shimmering song skeletons and Spotty loading text.
+- [x] Check loading, completed results, and reduced-motion on desktop and phone.
