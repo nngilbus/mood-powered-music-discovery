@@ -1,4 +1,4 @@
 # Current work
-- [x] Add live Spotty customization with circular choices and a bottom sheet.
-- [x] Remember choices on this device and support Reset and Done.
-- [x] Check customization everywhere, saved choices, and mobile layout.
+- [x] Look up recommendations in iTunes and show album artwork or a no-match tag.
+- [x] Add single-song preview playback, pause, and progress.
+- [x] Check live lookups, playback, fallback states, and phone layout.

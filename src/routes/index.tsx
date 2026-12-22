@@ -2,9 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowUp, ArrowUpRight, AudioLines, ExternalLink, Headphones, Heart, Leaf, Music2, Play, RotateCcw, Sparkles, X, Zap } from "lucide-react";
+import { ArrowUp, ArrowUpRight, AudioLines, Headphones, Leaf, RotateCcw, Sparkles, Zap } from "lucide-react";
 import { getSpottyPicks } from "@/lib/spotty.functions";
-import { songKey, spotifySearchUrl, type Song, type SongPreference, type SpottyInput } from "@/lib/spotty";
+import { songKey, type Song, type SongPreference, type SpottyInput } from "@/lib/spotty";
+import { SongCard } from "@/components/song-card";
+import { useSongPreview } from "@/hooks/use-song-preview";
 import { MoodSuggestions } from "@/components/mood-suggestions";
 import { SpottyAvatar, SpottyCustomizer, useSpottyLook } from "@/components/spotty-customizer";
 
@@ -30,25 +32,8 @@ type Turn = {
   songs?: Song[];
 };
 
-function SongCard({ song, index, reaction, onReact }: { song: Song; index: number; reaction: SongPreference["reaction"] | undefined; onReact: (song: Song, reaction: SongPreference["reaction"]) => void }) {
-  return (
-    <li className="song-card" data-testid="song-card">
-      <div className={`song-art song-art-${index % 4}`} aria-hidden="true"><Music2 size={30} strokeWidth={1.4} /><span className="song-play"><Play size={15} fill="currentColor" /></span></div>
-      <h3 className="song-title">{song.title}</h3>
-      <p className="song-artist">{song.artist}</p>
-      <p className="song-reason">{song.reason}</p>
-      <a className="preview-button" href={spotifySearchUrl(song.title, song.artist)} target="_blank" rel="noopener noreferrer" aria-label={`Preview song: ${song.title} by ${song.artist}`}>
-        <Play size={12} fill="currentColor" aria-hidden="true" /> Preview song <ExternalLink size={11} aria-hidden="true" />
-      </a>
-      <div className="song-feedback">
-        <button type="button" aria-pressed={reaction === "love"} onClick={() => onReact(song, "love")}><Heart size={12} fill={reaction === "love" ? "currentColor" : "none"} aria-hidden="true" /> Love this</button>
-        <button type="button" aria-pressed={reaction === "reject"} onClick={() => onReact(song, "reject")}><X size={12} aria-hidden="true" /> Not my vibe</button>
-      </div>
-    </li>
-  );
-}
-
 function DiscoveryMode() {
+  const player = useSongPreview();
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
   const activeTab = ["All", "Music", "Podcasts", "Discover"].includes(tab ?? "") ? tab : "Discover";
@@ -137,7 +122,7 @@ function DiscoveryMode() {
                   <p className="reaction-note" role="status">{reaction ? reaction.kind === "love" ? "Noted! More like that coming up." : "Got it! Let’s find something more you." : "Your friend, Spotty"}</p>
                 </div>
               </div>
-              <button type="button" className="restart-button" disabled={busy} onClick={() => { setTurns([]); setMessage(""); setOriginalMood(""); setPreferences([]); setReaction(null); }}><RotateCcw size={13} /> Start over</button>
+              <button type="button" className="restart-button" disabled={busy} onClick={() => { player.stop(); setTurns([]); setMessage(""); setOriginalMood(""); setPreferences([]); setReaction(null); }}><RotateCcw size={13} /> Start over</button>
             </div>
             <div className="chat-log" aria-live="polite">
               {turns.map((turn) => (
@@ -149,7 +134,7 @@ function DiscoveryMode() {
                       ? <div className="bubble spotty-bubble typing" role="status" aria-label="Spotty is typing"><i /><i /><i /></div>
                       : <p className={`bubble spotty-bubble ${turn.status === "error" ? "bubble-error" : ""}`} data-testid="spotty-reply">{turn.reply}</p>}
                   </div>
-                  {turn.songs && <ul className="song-row" aria-label={`Songs for: ${turn.text}`}>{turn.songs.map((song, index) => <SongCard key={`${song.title}-${song.artist}-${index}`} song={song} index={index} reaction={preferences.find((item) => songKey(item) === songKey(song))?.reaction} onReact={reactToSong} />)}</ul>}
+                  {turn.songs && <ul className="song-row" aria-label={`Songs for: ${turn.text}`}>{turn.songs.map((song, index) => <SongCard key={`${song.title}-${song.artist}-${index}`} song={song} index={index} reaction={preferences.find((item) => songKey(item) === songKey(song))?.reaction} onReact={reactToSong} player={player} />)}</ul>}
                   {turn.songs && <p className="results-note">Spotty picks songs from what you tell it, not your listening history.</p>}
                 </div>
               ))}
