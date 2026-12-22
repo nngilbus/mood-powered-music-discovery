@@ -279,6 +279,28 @@ h1 span { color: var(--primary); }
 .preview-button:hover { background: var(--accent); border-color: var(--muted-foreground); }
 .preview-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .preview-button svg:first-child { color: var(--primary); }
+.song-feedback { display: flex; gap: 4px; margin-top: 9px; }
+.song-feedback button { display: flex; align-items: center; justify-content: center; gap: 3px; flex: 1; min-height: 34px; padding: 4px 3px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted-foreground); font-size: 9px; white-space: nowrap; }
+.song-feedback button:hover { background: var(--accent); color: var(--foreground); }
+.song-feedback button[aria-pressed="true"] { color: var(--primary); border-color: var(--primary); background: var(--mellow-surface); }
+.song-feedback button:last-child[aria-pressed="true"] { color: var(--energy); border-color: var(--energy); background: var(--energy-surface); }
+.is-chatting { height: 100svh; min-height: 0; max-height: none; }
+.is-chatting .top-bar, .is-chatting .tabs { flex-shrink: 0; }
+.is-chatting .screen-content { min-height: 0; }
+.is-chatting .chat { flex: 1; min-height: 0; overflow: hidden; }
+.is-chatting .chat-head { flex-shrink: 0; padding: 12px 0 16px; background: var(--background); border-bottom: 1px solid var(--border); }
+.is-chatting .chat-log { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 2px 10px; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+.is-chatting .song-row { margin: 0; padding: 2px 0 12px; scroll-padding-left: 0; }
+.is-chatting .composer-area { flex-shrink: 0; padding-top: 18px; padding-bottom: 20px; }
+.is-chatting .screen-footer { display: none; }
+.pinned-spotty { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pinned-copy { min-width: 0; }
+.reaction-note { margin: 6px 0 0; font-size: 11px; line-height: 1.4; color: var(--muted-foreground); }
+.spotty-reaction { flex-shrink: 0; transform-origin: center bottom; }
+.spotty-love { animation: spotty-love .6s ease-in-out; }
+.spotty-reject { animation: spotty-tilt .65s ease-in-out; }
+@keyframes spotty-love { 0%, 100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-8px) scale(1.08); } 65% { transform: translateY(0) scale(.96); } }
+@keyframes spotty-tilt { 0%, 100% { transform: rotate(0); } 40%, 65% { transform: rotate(-16deg); } }
 @media (min-height: 1100px) and (min-width: 700px) { .discovery-screen { min-height: 1000px; height: 100svh; max-height: 1200px; }.greeting-section { margin-top: 80px; } }
 @media (max-width: 600px) {
   .top-bar { height: 77px; margin: 0 24px; }.brand { font-size: 16px; gap: 8px; }.brand > svg { width: 21px; }.personal-label { display: none; }.profile { height: 31px; width: 31px; }
@@ -290,4 +312,4 @@ h1 span { color: var(--primary); }
   .song-row { margin: 0 -20px; padding-left: 20px; padding-right: 20px; scroll-padding-left: 20px; }.song-card { flex-basis: 158px; }.chat-title { font-size: 16px; }.bubble { max-width: 84%; }
   .screen-footer { margin: 0 24px; padding: 18px 0; justify-content: center; }.screen-footer > span:last-child { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; }.typing i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; }.typing i, .spotty-reaction { animation: none; } }

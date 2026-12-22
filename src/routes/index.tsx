@@ -2,10 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowUp, ArrowUpRight, AudioLines, ExternalLink, Headphones, Leaf, Music2, Play, RotateCcw, Sparkles, Zap } from "lucide-react";
+import { ArrowUp, ArrowUpRight, AudioLines, ExternalLink, Headphones, Heart, Leaf, Music2, Play, RotateCcw, Sparkles, X, Zap } from "lucide-react";
 import spotty from "@/assets/spotty.png.asset.json";
 import { getSpottyPicks } from "@/lib/spotty.functions";
-import { spotifySearchUrl, type Song } from "@/lib/spotty";
+import { songKey, spotifySearchUrl, type Song, type SongPreference, type SpottyInput } from "@/lib/spotty";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): { tab?: string } =>
@@ -35,7 +35,7 @@ function SpottyAvatar() {
   return <div className="spotty-image chat-avatar"><img src={spotty.url} alt="" width="80" height="80" /></div>;
 }
 
-function SongCard({ song, index }: { song: Song; index: number }) {
+function SongCard({ song, index, reaction, onReact }: { song: Song; index: number; reaction: SongPreference["reaction"] | undefined; onReact: (song: Song, reaction: SongPreference["reaction"]) => void }) {
   return (
     <li className="song-card" data-testid="song-card">
       <div className={`song-art song-art-${index % 4}`} aria-hidden="true"><Music2 size={30} strokeWidth={1.4} /><span className="song-play"><Play size={15} fill="currentColor" /></span></div>
@@ -45,6 +45,10 @@ function SongCard({ song, index }: { song: Song; index: number }) {
       <a className="preview-button" href={spotifySearchUrl(song.title, song.artist)} target="_blank" rel="noopener noreferrer" aria-label={`Preview song: ${song.title} by ${song.artist}`}>
         <Play size={12} fill="currentColor" aria-hidden="true" /> Preview song <ExternalLink size={11} aria-hidden="true" />
       </a>
+      <div className="song-feedback">
+        <button type="button" aria-pressed={reaction === "love"} onClick={() => onReact(song, "love")}><Heart size={12} fill={reaction === "love" ? "currentColor" : "none"} aria-hidden="true" /> Love this</button>
+        <button type="button" aria-pressed={reaction === "reject"} onClick={() => onReact(song, "reject")}><X size={12} aria-hidden="true" /> Not my vibe</button>
+      </div>
     </li>
   );
 }
@@ -56,10 +60,14 @@ function DiscoveryMode() {
   const [message, setMessage] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [ready, setReady] = useState(false);
+  const [originalMood, setOriginalMood] = useState("");
+  const [preferences, setPreferences] = useState<SongPreference[]>([]);
+  const [reaction, setReaction] = useState<{ kind: SongPreference["reaction"]; id: number } | null>(null);
+  const reactionId = useRef(0);
   const nextId = useRef(1);
   const endRef = useRef<HTMLDivElement>(null);
   const askSpotty = useServerFn(getSpottyPicks);
-  const picks = useMutation({ mutationFn: (mood: string) => askSpotty({ data: { mood } }) });
+  const picks = useMutation({ mutationFn: (data: SpottyInput) => askSpotty({ data }) });
   const busy = picks.isPending;
   useEffect(() => { setReady(true); }, []);
   useEffect(() => { if (turns.length) endRef.current?.scrollIntoView({ block: "end" }); }, [turns]);
@@ -71,16 +79,23 @@ function DiscoveryMode() {
     const update = (patch: Partial<Turn>) => setTurns((all) => all.map((turn) => (turn.id === id ? { ...turn, ...patch } : turn)));
     setTurns((all) => [...all, { id, text, status: "typing" }]);
     setMessage("");
-    picks.mutate(text, {
+    if (!originalMood) setOriginalMood(text);
+    picks.mutate({ mood: originalMood || text, feedback: originalMood ? text : "", preferences,
+      previousSongs: turns.flatMap((turn) => turn.songs ?? []).map(({ title, artist }) => ({ title, artist })) }, {
       onSuccess: (result) => update(result.ok ? { status: "done", reply: result.reply, songs: result.songs } : { status: "error", reply: result.error }),
       onError: () => update({ status: "error", reply: "Spotty couldn't find songs just now. Please try again." }),
     });
   }
 
+  function reactToSong(song: Song, kind: SongPreference["reaction"]) {
+    setPreferences((all) => [...all.filter((item) => songKey(item) !== songKey(song)), { title: song.title, artist: song.artist, reaction: kind }]);
+    setReaction({ kind, id: ++reactionId.current });
+  }
+
   const chatting = turns.length > 0;
 
   return (
-    <main className="discovery-screen" data-testid={ready ? "discovery-ready" : "discovery-loading"}>
+    <main className={`discovery-screen ${chatting ? "is-chatting" : ""}`} data-testid={ready ? "discovery-ready" : "discovery-loading"}>
       <header className="top-bar">
         <div className="brand"><AudioLines size={25} strokeWidth={2.4} /><span>Discovery<span className="brand-light"> Mode</span></span></div>
         <div className="top-right"><span className="personal-label">A little more you.</span><span className="profile" aria-label="Anna's profile">A</span></div>
@@ -115,8 +130,14 @@ function DiscoveryMode() {
         {chatting && (
           <section className="chat" aria-label="Conversation with Spotty">
             <div className="chat-head">
+              <div className="pinned-spotty" data-testid="pinned-spotty">
+                <div key={reaction?.id ?? 0} className={`spotty-reaction ${reaction ? `spotty-${reaction.kind}` : ""}`} data-testid="spotty-reaction"><SpottyAvatar /></div>
+                <div className="pinned-copy">
               <h1 className="chat-title">Hey <span>Anna</span>, here’s your sound.</h1>
-              <button type="button" className="restart-button" disabled={busy} onClick={() => { setTurns([]); setMessage(""); }}><RotateCcw size={13} /> Start over</button>
+                  <p className="reaction-note" role="status">{reaction ? reaction.kind === "love" ? "Noted! More like that coming up." : "Got it! Let’s find something more you." : "Your friend, Spotty"}</p>
+                </div>
+              </div>
+              <button type="button" className="restart-button" disabled={busy} onClick={() => { setTurns([]); setMessage(""); setOriginalMood(""); setPreferences([]); setReaction(null); }}><RotateCcw size={13} /> Start over</button>
             </div>
             <div className="chat-log" aria-live="polite">
               {turns.map((turn) => (
@@ -128,7 +149,7 @@ function DiscoveryMode() {
                       ? <div className="bubble spotty-bubble typing" role="status" aria-label="Spotty is typing"><i /><i /><i /></div>
                       : <p className={`bubble spotty-bubble ${turn.status === "error" ? "bubble-error" : ""}`} data-testid="spotty-reply">{turn.reply}</p>}
                   </div>
-                  {turn.songs && <ul className="song-row" aria-label={`Songs for: ${turn.text}`}>{turn.songs.map((song, index) => <SongCard key={`${song.title}-${song.artist}-${index}`} song={song} index={index} />)}</ul>}
+                  {turn.songs && <ul className="song-row" aria-label={`Songs for: ${turn.text}`}>{turn.songs.map((song, index) => <SongCard key={`${song.title}-${song.artist}-${index}`} song={song} index={index} reaction={preferences.find((item) => songKey(item) === songKey(song))?.reaction} onReact={reactToSong} />)}</ul>}
                 </div>
               ))}
               <div ref={endRef} />
@@ -138,8 +159,8 @@ function DiscoveryMode() {
         <div className="composer-area">
           <form className="composer" onSubmit={(event) => { event.preventDefault(); send(message); }}>
             <AudioLines size={21} className="composer-icon" aria-hidden="true" />
-            <input aria-label="Tell me what you're in the mood for" placeholder="Tell me what you're in the mood for" value={message} maxLength={300} onChange={(event) => setMessage(event.target.value)} />
-            <button className="send-button" type="submit" aria-label="Send your mood" disabled={!message.trim() || busy}><ArrowUp size={20} strokeWidth={2.5} /></button>
+            <input aria-label="Tell me what you think" placeholder="Tell me what you think" value={message} maxLength={300} onChange={(event) => setMessage(event.target.value)} />
+            <button className="send-button" type="submit" aria-label={chatting ? "Send your feedback" : "Send your mood"} disabled={!message.trim() || busy}><ArrowUp size={20} strokeWidth={2.5} /></button>
           </form>
           <p className="composer-caption">No wrong answers. Just your kind of music.</p>
         </div>
