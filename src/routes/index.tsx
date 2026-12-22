@@ -36,9 +36,10 @@ function DiscoveryMode() {
   const player = useSongPreview();
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const activeTab = ["All", "Music", "Podcasts", "Discover"].includes(tab ?? "") ? tab : "Discover";
   const [message, setMessage] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
+  const chatting = turns.length > 0;
+  const activeTab = chatting ? "Discover" : ["All", "Music", "Podcasts", "Discover"].includes(tab ?? "") ? tab : "Discover";
   const [ready, setReady] = useState(false);
   const { look, update, storageNote } = useSpottyLook();
   const [customizerOpen, setCustomizerOpen] = useState(false);
@@ -59,6 +60,7 @@ function DiscoveryMode() {
   function send(raw: string) {
     const text = raw.trim();
     if (!text || busy) return;
+    void navigate({ to: ".", search: { tab: "Discover" }, replace: true });
     const id = nextId.current++;
     const update = (patch: Partial<Turn>) => setTurns((all) => all.map((turn) => (turn.id === id ? { ...turn, ...patch } : turn)));
     setTurns((all) => [...all, { id, text, status: "typing" }]);
@@ -76,8 +78,6 @@ function DiscoveryMode() {
     setReaction({ kind, id: ++reactionId.current });
   }
 
-  const chatting = turns.length > 0;
-
   return (
     <main className={`discovery-screen ${chatting ? "is-chatting" : ""}`} data-testid={ready ? "discovery-ready" : "discovery-loading"}>
       <header className="top-bar">
@@ -87,7 +87,7 @@ function DiscoveryMode() {
       <div className="screen-content">
         <nav className="tabs" aria-label="Discovery categories">
           {["All", "Music", "Podcasts", "Discover"].map((item) => (
-            <button key={item} type="button" aria-pressed={activeTab === item} className={`tab ${activeTab === item ? "tab-active" : ""}`} onClick={() => { void navigate({ to: ".", search: { tab: item }, replace: true }); }}>
+            <button key={item} type="button" aria-pressed={activeTab === item} className={`tab ${activeTab === item ? "tab-active" : ""}`} onClick={() => { void navigate({ to: ".", search: { tab: chatting ? "Discover" : item }, replace: true }); }}>
               {item === "Discover" && <Sparkles size={14} />} {item}
             </button>
           ))}
@@ -118,8 +118,8 @@ function DiscoveryMode() {
               <div className="pinned-spotty" data-testid="pinned-spotty">
                 <div key={reaction?.id ?? 0} className={`spotty-reaction ${reaction ? `spotty-${reaction.kind}` : ""}`} data-testid="spotty-reaction"><SpottyAvatar look={look} onOpen={openCustomizer} small /></div>
                 <div className="pinned-copy">
-              <h1 className="chat-title">Hey <span>Anna</span>, here’s your sound.</h1>
-                  <p className="reaction-note" role="status">{reaction ? reaction.kind === "love" ? "Noted! More like that coming up." : "Got it! Let’s find something more you." : "Your friend, Spotty"}</p>
+                  <h1 className="chat-title">Your friend, Spotty</h1>
+                  {reaction && <p className="reaction-note" role="status">{reaction.kind === "love" ? "Noted! More like that coming up." : "Got it! Let’s find something more you."}</p>}
                 </div>
               </div>
               <button type="button" className="restart-button" disabled={busy} onClick={() => { player.stop(); setTurns([]); setMessage(""); setOriginalMood(""); setPreferences([]); setReaction(null); }}><RotateCcw size={13} /> Start over</button>
