@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Heart, Music2, Pause, Play, X } from "lucide-react";
 import { lookupItunesSong } from "@/lib/itunes";
@@ -13,11 +13,20 @@ export function SongCard({ song, index, reaction, onReact, player }: {
     queryFn: ({ signal }) => lookupItunesSong(song.title, song.artist, signal),
     staleTime: 60 * 60 * 1000, retry: false, refetchOnWindowFocus: false });
   const [imageFailed, setImageFailed] = useState(false);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const acknowledgementTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (acknowledgementTimer.current) clearTimeout(acknowledgementTimer.current); }, []);
+  function react(kind: SongPreference["reaction"]) {
+    if (acknowledgementTimer.current) clearTimeout(acknowledgementTimer.current);
+    setAcknowledged(kind === "reject");
+    if (kind === "reject") acknowledgementTimer.current = setTimeout(() => setAcknowledged(false), 2000);
+    onReact(song, kind);
+  }
   const active = player.key === songKey(song);
   const playing = active && player.playing;
   const match = lookup.data;
   return (
-    <li className="song-card" data-testid="song-card">
+    <li className={`song-card ${reaction === "reject" ? "song-rejected" : ""}`} data-testid="song-card">
       <div className={`song-art song-art-${index % 4}`}>
         {match?.artwork && !imageFailed
           ? <img className="song-artwork" src={match.artwork} alt={`Artwork for ${song.title} by ${song.artist}`} width={600} height={600} loading="lazy" onError={() => setImageFailed(true)} />
@@ -36,14 +45,15 @@ export function SongCard({ song, index, reaction, onReact, player }: {
       {active && player.error && <span className="song-verification" role="status">{player.error}</span>}
       <h3 className="song-title">{song.title}</h3>
       <p className="song-artist">{song.artist}</p>
-      <p className="song-reason">{song.reason}</p>
-      <a className="preview-button" href={spotifySearchUrl(song.title, song.artist)} target="_blank" rel="noopener noreferrer" aria-label={`Preview song: ${song.title} by ${song.artist}`}>
-        <Play size={12} fill="currentColor" aria-hidden="true" /> Preview song <ExternalLink size={11} aria-hidden="true" />
+      <a className="spotify-link" href={spotifySearchUrl(song.title, song.artist)} target="_blank" rel="noopener noreferrer" aria-label={`Open in Spotify: ${song.title} by ${song.artist}`}>
+        Open in Spotify <ExternalLink size={11} aria-hidden="true" />
       </a>
+      <p className="song-reason">{song.reason}</p>
       <div className="song-feedback">
-        <button type="button" aria-pressed={reaction === "love"} onClick={() => onReact(song, "love")}><Heart size={12} fill={reaction === "love" ? "currentColor" : "none"} aria-hidden="true" /> Love this</button>
-        <button type="button" aria-pressed={reaction === "reject"} onClick={() => onReact(song, "reject")}><X size={12} aria-hidden="true" /> Not my vibe</button>
+        <button type="button" aria-pressed={reaction === "love"} onClick={() => react("love")}><Heart size={12} fill={reaction === "love" ? "currentColor" : "none"} aria-hidden="true" /> Love this</button>
+        <button type="button" aria-pressed={reaction === "reject"} onClick={() => react("reject")}><X size={12} aria-hidden="true" /> Not my vibe</button>
       </div>
+      <span className="song-acknowledgement" role="status">{acknowledged ? "Got it" : ""}</span>
     </li>
   );
 }

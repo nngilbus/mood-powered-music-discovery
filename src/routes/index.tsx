@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowUp, ArrowUpRight, AudioLines, Headphones, Leaf, RotateCcw, Sparkles, Zap } from "lucide-react";
+import { ArrowUp, ArrowUpRight, AudioLines, Headphones, Heart, Leaf, RotateCcw, Sparkles, Zap } from "lucide-react";
 import { getSpottyPicks } from "@/lib/spotty.functions";
-import { songKey, type Song, type SongPreference, type SpottyInput } from "@/lib/spotty";
+import { songKey, spotifySearchUrl, type Song, type SongPreference, type SpottyInput } from "@/lib/spotty";
 import { SongCard } from "@/components/song-card";
 import { SongCarousel } from "@/components/song-carousel";
 import { useSongPreview } from "@/hooks/use-song-preview";
@@ -48,6 +48,7 @@ function DiscoveryMode() {
   function openCustomizer(button: HTMLButtonElement) { customizerOpener.current = button; setCustomizerOpen(true); }
   const [originalMood, setOriginalMood] = useState("");
   const [preferences, setPreferences] = useState<SongPreference[]>([]);
+  const lovedSongs = preferences.filter((song) => song.reaction === "love");
   const [reaction, setReaction] = useState<{ kind: SongPreference["reaction"]; id: number } | null>(null);
   const reactionId = useRef(0);
   const nextId = useRef(1);
@@ -144,6 +145,10 @@ function DiscoveryMode() {
           </section>
         )}
         <div className="composer-area">
+          {lovedSongs.length > 0 && <section className="loved-songs" aria-label="Loved songs">
+            <h2><Heart size={13} fill="currentColor" aria-hidden="true" /> Loved songs <span>{lovedSongs.length}</span></h2>
+            <ul>{lovedSongs.map((song) => <li key={songKey(song)}><a href={spotifySearchUrl(song.title, song.artist)} target="_blank" rel="noopener noreferrer" aria-label={`Open loved song in Spotify: ${song.title} by ${song.artist}`}><strong>{song.title}</strong><span>{song.artist}</span></a></li>)}</ul>
+          </section>}
           <form className="composer" onSubmit={(event) => { event.preventDefault(); send(message); }}>
             <AudioLines size={21} className="composer-icon" aria-hidden="true" />
             <input aria-label="Tell me what you think" placeholder="Tell me what you think" value={message} maxLength={300} onChange={(event) => setMessage(event.target.value)} />
