@@ -20,9 +20,11 @@ beforeEach(() => { Object.defineProperty(HTMLElement.prototype, "scrollIntoView"
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); ask.mockReset(); });
 
 describe("Discovery screen", () => {
-  it("shows a single Discover pill and no other category tabs or profile avatar", () => {
+  it("shows no category pills, tagline, labels, footer or profile avatar", () => {
     renderScreen();
-    expect(screen.getByTestId("discover-pill")).toHaveTextContent("Discover");
+    expect(screen.queryByTestId("discover-pill")).not.toBeInTheDocument();
+    for (const text of ["A little more you.", "YOUR DAILY DISCOVERY", "OR GO WITH YOUR OWN VIBE", "MADE FOR YOUR MOMENT"]) expect(screen.queryByText(text, { exact: false })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /suggestions/ })).not.toBeInTheDocument();
     for (const name of ["All", "Music", "Podcasts", "Discover"]) expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Anna's profile")).not.toBeInTheDocument();
   });

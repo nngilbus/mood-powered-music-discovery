@@ -4,6 +4,7 @@ import { ExternalLink, Heart, Music2, Pause, Play, X } from "lucide-react";
 import { lookupItunesSong } from "@/lib/itunes";
 import { songKey, spotifySearchUrl, type Song, type SongPreference } from "@/lib/spotty";
 import type { SongPreviewPlayer } from "@/hooks/use-song-preview";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function SongCard({ song, index, reaction, onReact, player }: {
   song: Song; index: number; reaction: SongPreference["reaction"] | undefined;
@@ -33,7 +34,7 @@ export function SongCard({ song, index, reaction, onReact, player }: {
           : <Music2 size={30} strokeWidth={1.4} aria-hidden="true" />}
         {match?.preview && <>
           <button type="button" className="song-play" aria-label={`${playing ? "Pause" : "Play"} preview: ${song.title} by ${song.artist}`} aria-pressed={playing} onClick={() => { void player.toggle(songKey(song), match.preview!); }}>
-            {playing ? <Pause size={15} fill="currentColor" aria-hidden="true" /> : <Play size={15} fill="currentColor" aria-hidden="true" />}
+            {playing ? <Pause size={16} fill="currentColor" aria-hidden="true" /> : <Play size={16} fill="currentColor" aria-hidden="true" />}
           </button>
           <div className="song-preview-progress" role="progressbar" aria-label={`Preview progress: ${song.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(active ? player.progress : 0)}><span style={{ width: `${active ? player.progress : 0}%` }} /></div>
         </>}
@@ -45,14 +46,16 @@ export function SongCard({ song, index, reaction, onReact, player }: {
       <h3 className="song-title">{song.title}</h3>
       <p className="song-artist">{song.artist}</p>
       <a className="spotify-link" href={spotifySearchUrl(song.title, song.artist)} target="_blank" rel="noopener noreferrer" aria-label={`Open in Spotify: ${song.title} by ${song.artist}`}>
-        Open in Spotify <ExternalLink size={11} aria-hidden="true" />
+        Open in Spotify <ExternalLink size={13} aria-hidden="true" />
       </a>
       <p className="song-reason">{song.reason}</p>
-      <div className="song-feedback">
-        <button type="button" aria-pressed={reaction === "love"} onClick={() => react("love")}><Heart size={12} fill={reaction === "love" ? "currentColor" : "none"} aria-hidden="true" /> Love this</button>
-        <button type="button" aria-pressed={reaction === "reject"} onClick={() => react("reject")}><X size={12} aria-hidden="true" /> Not my vibe</button>
-      </div>
-      <span className="song-acknowledgement" role="status">{acknowledged ? "Got it" : ""}</span>
+      <TooltipProvider delayDuration={300}>
+        <div className="song-feedback">
+          <Tooltip><TooltipTrigger asChild><button type="button" className="love-button" aria-label="Love this" aria-pressed={reaction === "love"} onClick={() => react("love")}><Heart size={20} fill={reaction === "love" ? "currentColor" : "none"} aria-hidden="true" /></button></TooltipTrigger><TooltipContent className="song-tip">Love this</TooltipContent></Tooltip>
+          <Tooltip><TooltipTrigger asChild><button type="button" aria-label="Not my vibe" aria-pressed={reaction === "reject"} onClick={() => react("reject")}><X size={20} aria-hidden="true" /></button></TooltipTrigger><TooltipContent className="song-tip">Not my vibe</TooltipContent></Tooltip>
+          <span className="song-acknowledgement" role="status">{acknowledged ? "Got it" : ""}</span>
+        </div>
+      </TooltipProvider>
     </li>
   );
 }

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Pause, Play } from "lucide-react";
 
 const SUGGESTIONS = [
   "Some indie R&B for a nighttime unwind",
@@ -11,32 +10,27 @@ const SUGGESTIONS = [
 
 export function MoodSuggestions({ onSend }: { onSend: (message: string) => void }) {
   const [offset, setOffset] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  // Rotation stays off for visitors who prefer reduced motion, and holds while a chip is hovered or focused.
+  const [allowed, setAllowed] = useState(false);
+  const [held, setHeld] = useState(false);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPlaying(!preference.matches);
-    const onChange = () => { if (preference.matches) setPlaying(false); };
+    setAllowed(!preference.matches);
+    const onChange = () => setAllowed(!preference.matches);
     preference.addEventListener("change", onChange);
     return () => preference.removeEventListener("change", onChange);
   }, []);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!allowed || held) return;
     const timer = setInterval(() => setOffset((current) => (current + 3) % SUGGESTIONS.length), 5000);
     return () => clearInterval(timer);
-  }, [playing]);
+  }, [allowed, held]);
 
   return (
     <section className="mood-suggestions" aria-label="Mood suggestions">
-      <div className="suggestions-head">
-        <span>A little inspiration</span>
-        <button type="button" className="suggestions-control" onClick={() => setPlaying((current) => !current)}>
-          {playing ? <Pause size={11} aria-hidden="true" /> : <Play size={11} aria-hidden="true" />}
-          {playing ? "Pause suggestions" : "Play suggestions"}
-        </button>
-      </div>
-      <div className="suggestion-row" onFocusCapture={() => setPlaying(false)}>
+      <div className="suggestion-row" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocusCapture={() => setHeld(true)} onBlurCapture={() => setHeld(false)}>
         {[0, 1, 2].map((slot) => {
           const suggestion = SUGGESTIONS[(offset + slot) % SUGGESTIONS.length];
           return <button key={slot} type="button" className="suggestion-chip" onClick={() => { if (suggestion) onSend(suggestion); }}>{suggestion}</button>;

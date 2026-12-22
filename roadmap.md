@@ -1,4 +1,4 @@
 # Current work
-- [x] Preserve mood pools and shuffle logic while adding mood-matched artist hints.
-- [x] Restyle all ten cards with saturated gradients, oversized icons, bold type and play controls.
-- [x] Check desktop, mobile, keyboard and reduced-motion appearance; run existing mood tests.
+- [x] Remove the pill row, tagline, labels, divider, pause button, footer, glows and patterns.
+- [x] One green accent, four type sizes, 8px spacing, plain controls with heart and X icon buttons.
+- [x] Check desktop and phone in the browser; run tests.

@@ -17,7 +17,7 @@ describe("Mood suggestion rotation", () => {
     act(() => vi.advanceTimersByTime(1));
     expect(screen.getByRole("button", { name: "Songs like Misery Business but modern" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Upbeat songs for a sunny drive" })).toBeTruthy();
-    expect(screen.getAllByRole("button")).toHaveLength(4);
+    expect(screen.getAllByRole("button")).toHaveLength(3);
   });
 
   it("sends the exact chip message when tapped", () => {
@@ -27,13 +27,13 @@ describe("Mood suggestion rotation", () => {
     expect(send).toHaveBeenCalledExactlyOnceWith("Some lofi ghibli music to help me focus on my work");
   });
 
-  it("stops rotating when paused", () => {
+  it("holds still while a chip is hovered or focused, then carries on", () => {
     render(<MoodSuggestions onSend={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Pause suggestions" }));
+    const row = screen.getByRole("button", { name: "Some indie R&B for a nighttime unwind" }).parentElement!;
+    fireEvent.mouseEnter(row);
     act(() => vi.advanceTimersByTime(15000));
     expect(screen.queryByRole("button", { name: "Upbeat songs for a sunny drive" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Play suggestions" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Play suggestions" }));
+    fireEvent.mouseLeave(row);
     act(() => vi.advanceTimersByTime(5000));
     expect(screen.getByRole("button", { name: "Upbeat songs for a sunny drive" })).toBeTruthy();
   });
@@ -42,7 +42,6 @@ describe("Mood suggestion rotation", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     render(<MoodSuggestions onSend={vi.fn()} />);
     act(() => vi.advanceTimersByTime(15000));
-    expect(screen.getByRole("button", { name: "Play suggestions" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Upbeat songs for a sunny drive" })).toBeNull();
   });
 });

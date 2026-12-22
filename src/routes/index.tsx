@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowUp, AudioLines, Headphones, HeartHandshake, Phone, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowUp, AudioLines, HeartHandshake, Phone, RotateCcw } from "lucide-react";
 import { getSpottyPicks } from "@/lib/spotty.functions";
 import { CRISIS_SONG_LIMIT, SONG_COUNT, songKey, suggestsCrisis, type Song, type SongPreference, type SpottyInput } from "@/lib/spotty";
 import { LovedSongs } from "@/components/loved-songs";
@@ -107,20 +107,16 @@ function DiscoveryMode() {
   return (
     <main className={`discovery-screen ${chatting ? "is-chatting" : ""}`} data-testid={ready ? "discovery-ready" : "discovery-loading"}>
       <header className="top-bar">
-        <div className="brand"><AudioLines size={25} strokeWidth={2.4} /><span>Discovery<span className="brand-light"> Mode</span></span></div>
-        <div className="top-right"><span className="personal-label">A little more you.</span></div>
+        <div className="brand"><AudioLines size={24} strokeWidth={2.4} aria-hidden="true" /><span>Discovery<span className="brand-light"> Mode</span></span></div>
       </header>
       <div className="screen-content">
-        <div className="tabs"><span className="tab tab-active" data-testid="discover-pill"><Sparkles size={14} aria-hidden="true" /> Discover</span></div>
         {!chatting && <>
           <div className="spotty-intro"><SpottyAvatar look={look} onOpen={openCustomizer} /><div><span className="spotty-name">Your friend, Spotty</span><span className="spotty-caption">Good music starts with a feeling.</span></div></div>
           <section className="greeting-section" aria-labelledby="greeting">
-            <div className="eyebrow"><span className="live-dot" /> YOUR DAILY DISCOVERY</div>
             <h1 id="greeting">Hey <span>Anna</span>,<br />what are you feeling<br className="desktop-break" /> right now?</h1>
             <p className="greeting-subtitle">Let’s find something that feels like you.</p>
             <MoodCards pair={moodPair} onSend={send} />
             <MoodSuggestions onSend={send} />
-            <div className="choice-hint"><span />OR GO WITH YOUR OWN VIBE<span /></div>
           </section>
         </>}
         {chatting && (
@@ -133,7 +129,7 @@ function DiscoveryMode() {
                   {reaction && <p className="reaction-note" role="status">{reaction.kind === "love" ? "Noted! More like that coming up." : "Got it! Let’s find something more you."}</p>}
                 </div>
               </div>
-              <button type="button" className="restart-button" disabled={busy} onClick={() => { player.stop(); setTurns([]); setMessage(""); setOriginalMood(""); setPreferences([]); setReaction(null); setEmptyHint(false); shuffleMoodCards(); }}><RotateCcw size={13} /> Start over</button>
+              <button type="button" className="restart-button" disabled={busy} onClick={() => { player.stop(); setTurns([]); setMessage(""); setOriginalMood(""); setPreferences([]); setReaction(null); setEmptyHint(false); shuffleMoodCards(); }}><RotateCcw size={16} aria-hidden="true" /> Start over</button>
             </div>
             <div className="chat-log" aria-live="polite">
               {turns.map((turn) => (
@@ -173,7 +169,6 @@ function DiscoveryMode() {
           <p id="composer-caption" className={`composer-caption ${emptyHint ? "composer-hint" : ""}`} role={emptyHint ? "alert" : undefined}>{emptyHint ? "Tell Spotty how you feel first." : "No wrong answers. Just your kind of music."}</p>
         </div>
       </div>
-      <footer className="screen-footer"><span><Headphones size={14} /> MADE FOR YOUR MOMENT</span><span>Find your feeling. Find your sound.</span></footer>
       <SpottyCustomizer look={look} update={update} open={customizerOpen} onOpenChange={setCustomizerOpen} storageNote={storageNote} returnFocus={customizerOpener.current} />
     </main>
   );

@@ -33,7 +33,7 @@ export function LovedSongs({ songs }: { songs: LovedSong[] }) {
   return (
     <section className="loved-songs" aria-label="Loved songs">
       <div className="loved-head">
-        <h2><Heart size={13} fill="currentColor" aria-hidden="true" /> Loved songs <span>{songs.length}</span></h2>
+        <h2><Heart size={16} fill="currentColor" aria-hidden="true" /> Loved songs <span>{songs.length}</span></h2>
         <div className="loved-actions">
           <button type="button" onClick={() => { void copyList(); }}><Copy size={11} aria-hidden="true" /> Copy list</button>
           <button type="button" onClick={openAll}><ExternalLink size={11} aria-hidden="true" /> Open all in Spotify</button>
