@@ -1,4 +1,4 @@
 # Current work
-- [x] Shuffle one calm and one upbeat mood card on home arrival and Start over, without repeating a pair.
-- [x] Preserve card design with ten mood styles, full-phrase sending and gentle fades.
-- [x] Verify selection, restart behaviour and appearance on desktop and phone.
+- [x] Preserve mood pools and shuffle logic while adding mood-matched artist hints.
+- [x] Restyle all ten cards with saturated gradients, oversized icons, bold type and play controls.
+- [x] Check desktop, mobile, keyboard and reduced-motion appearance; run existing mood tests.
