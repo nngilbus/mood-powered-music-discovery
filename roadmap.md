@@ -1,3 +1,4 @@
 # Current work
-- [x] Add playful, springy hover motion to the mood cards with a unique icon move per mood.
-- [x] Check hover, press and reduced motion in the browser.
+- [x] Align the header and home to one left-aligned column; square mood tiles on desktop.
+- [x] Smaller, sparser Spotty; fewer borders; consistent corner sizes.
+- [x] Review home, results, crisis and customize screens on desktop and phone.

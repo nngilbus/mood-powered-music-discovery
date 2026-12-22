@@ -111,7 +111,7 @@ function DiscoveryMode() {
       </header>
       <div className="screen-content">
         {!chatting && <>
-          <div className="spotty-intro"><SpottyAvatar look={look} onOpen={openCustomizer} /><div><span className="spotty-name">Your friend, Spotty</span><span className="spotty-caption">Good music starts with a feeling.</span></div></div>
+          <div className="spotty-intro"><SpottyAvatar look={look} onOpen={openCustomizer} small /><span className="spotty-name">Your friend, Spotty</span></div>
           <section className="greeting-section" aria-labelledby="greeting">
             <h1 id="greeting">Hey <span>Anna</span>,<br />what are you feeling<br className="desktop-break" /> right now?</h1>
             <p className="greeting-subtitle">Let’s find something that feels like you.</p>
@@ -136,7 +136,6 @@ function DiscoveryMode() {
                 <div key={turn.id} className="turn" ref={turn.crisis && turn.id === turns[turns.length - 1]?.id ? crisisTurnRef : null}>
                   <div className="bubble-row user-row"><p className="bubble user-bubble" data-testid="user-bubble">{turn.text}</p></div>
                   <div className="bubble-row spotty-row">
-                    <SpottyAvatar look={look} onOpen={openCustomizer} small />
                     {turn.status === "typing"
                       ? <div className="bubble spotty-bubble typing" role="status" aria-label="Spotty is typing"><span>Finding your sound...</span><i /><i /><i /></div>
                       : <p className={`bubble spotty-bubble ${turn.status === "error" ? "bubble-error" : ""}`} data-testid="spotty-reply">{turn.reply}</p>}
