@@ -1,4 +1,4 @@
 # Current work
-- [x] Add song reactions and keep Spotty pinned throughout chat.
-- [x] Use original mood, feedback, and song preferences for seven fresh AI picks.
-- [x] Check feedback rules and the conversation on desktop and phone.
+- [x] Add three rotating suggestion chips that send a message when tapped.
+- [x] Add the listening-history note beneath song results.
+- [x] Check rotation, pause controls, chip messages, and phone layout.

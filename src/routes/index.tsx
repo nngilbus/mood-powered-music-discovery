@@ -6,6 +6,7 @@ import { ArrowUp, ArrowUpRight, AudioLines, ExternalLink, Headphones, Heart, Lea
 import spotty from "@/assets/spotty.png.asset.json";
 import { getSpottyPicks } from "@/lib/spotty.functions";
 import { songKey, spotifySearchUrl, type Song, type SongPreference, type SpottyInput } from "@/lib/spotty";
+import { MoodSuggestions } from "@/components/mood-suggestions";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): { tab?: string } =>
@@ -124,6 +125,7 @@ function DiscoveryMode() {
                 <div className="card-copy"><h2>Something<br />energizing</h2><p>to be hyped<br />for a workout</p></div><div className="energy-art" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div>
               </button>
             </div>
+            <MoodSuggestions onSend={send} />
             <div className="choice-hint"><span />OR GO WITH YOUR OWN VIBE<span /></div>
           </section>
         </>}
@@ -150,6 +152,7 @@ function DiscoveryMode() {
                       : <p className={`bubble spotty-bubble ${turn.status === "error" ? "bubble-error" : ""}`} data-testid="spotty-reply">{turn.reply}</p>}
                   </div>
                   {turn.songs && <ul className="song-row" aria-label={`Songs for: ${turn.text}`}>{turn.songs.map((song, index) => <SongCard key={`${song.title}-${song.artist}-${index}`} song={song} index={index} reaction={preferences.find((item) => songKey(item) === songKey(song))?.reaction} onReact={reactToSong} />)}</ul>}
+                  {turn.songs && <p className="results-note">Spotty picks songs from what you tell it, not your listening history.</p>}
                 </div>
               ))}
               <div ref={endRef} />

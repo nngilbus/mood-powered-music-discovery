@@ -279,6 +279,14 @@ h1 span { color: var(--primary); }
 .preview-button:hover { background: var(--accent); border-color: var(--muted-foreground); }
 .preview-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .preview-button svg:first-child { color: var(--primary); }
+.mood-suggestions { margin: 22px auto 0; max-width: 600px; min-width: 0; text-align: left; }
+.suggestions-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: var(--muted-foreground); font-size: 10px; }
+.suggestions-control { display: flex; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--muted-foreground); font-size: 10px; min-height: 28px; padding: 0 4px; }
+.suggestions-control:hover { color: var(--foreground); }
+.suggestion-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; padding: 5px 3px 10px; }
+.suggestion-chip { flex: 1 1 0; min-width: 0; border: 1px solid var(--border); border-radius: 18px; padding: 10px; min-height: 52px; background: var(--secondary); color: var(--foreground); font-size: 10px; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
+.suggestion-chip:hover { border-color: var(--primary); background: var(--mellow-surface); }
+.results-note { margin: 0; color: var(--muted-foreground); font-size: 10px; line-height: 1.6; }
 .song-feedback { display: flex; gap: 4px; margin-top: 9px; }
 .song-feedback button { display: flex; align-items: center; justify-content: center; gap: 3px; flex: 1; min-height: 34px; padding: 4px 3px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted-foreground); font-size: 9px; white-space: nowrap; }
 .song-feedback button:hover { background: var(--accent); color: var(--foreground); }
