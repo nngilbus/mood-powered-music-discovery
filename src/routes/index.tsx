@@ -12,6 +12,8 @@ import { useSongPreview } from "@/hooks/use-song-preview";
 import { MoodSuggestions } from "@/components/mood-suggestions";
 import { INITIAL_MOOD_PAIR, MoodCards, lastMoodPair, nextMoodPair, rememberMoodPair, type MoodPair } from "@/components/mood-cards";
 import { SpottyAvatar, SpottyCustomizer, useSpottyLook } from "@/components/spotty-customizer";
+import { SpottyEmote } from "@/components/spotty-emote";
+import { EMOTION_MS, emotionForReaction, emotionForResult, type SpottyEmotion } from "@/lib/spotty-emotions";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -59,13 +61,36 @@ function DiscoveryMode() {
   const [originalMood, setOriginalMood] = useState("");
   const [preferences, setPreferences] = useState<SongPreference[]>([]);
   const lovedSongs = preferences.filter((song) => song.reaction === "love");
-  const [reaction, setReaction] = useState<{ kind: SongPreference["reaction"]; id: number } | null>(null);
-  const reactionId = useRef(0);
+  // Spotty plays one reaction at a time; a newer one replaces it, and when it ends Spotty goes back to idle (or thinking).
+  const [emotion, setEmotion] = useState<{ kind: SpottyEmotion; id: number } | null>(null);
+  const [note, setNote] = useState<{ text: string; bubble: boolean } | null>(null);
+  const emotionId = useRef(0);
+  const emotionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function calmSpotty() {
+    if (emotionTimer.current) clearTimeout(emotionTimer.current);
+    emotionId.current += 1;
+    setEmotion(null);
+  }
+  function play(kind: SpottyEmotion | null) {
+    if (!kind) return;
+    calmSpotty();
+    setEmotion({ kind, id: emotionId.current });
+    emotionTimer.current = setTimeout(() => setEmotion(null), EMOTION_MS[kind]);
+  }
+  function say(text: string | null, bubble = false) {
+    if (noteTimer.current) clearTimeout(noteTimer.current);
+    setNote(text ? { text, bubble } : null);
+    if (text && bubble) noteTimer.current = setTimeout(() => setNote(null), 3000);
+  }
+  useEffect(() => () => { if (emotionTimer.current) clearTimeout(emotionTimer.current); if (noteTimer.current) clearTimeout(noteTimer.current); }, []);
   const nextId = useRef(1);
   const endRef = useRef<HTMLDivElement>(null);
   const askSpotty = useServerFn(getSpottyPicks);
   const picks = useMutation({ mutationFn: (data: SpottyInput) => askSpotty({ data }) });
   const busy = picks.isPending;
+  const spottyEmotion: SpottyEmotion = emotion?.kind ?? (busy ? "thinking" : "idle");
+  const spottyPlayId = emotion?.id ?? 0;
   useEffect(() => {
     setReady(true);
     const next = nextMoodPair(lastMoodPair(null));
@@ -92,16 +117,24 @@ function DiscoveryMode() {
     setTurns((all) => [...all, { id, text, status: "typing", ...(crisis ? { crisis } : {}) }]);
     setMessage("");
     if (!originalMood) setOriginalMood(text);
+    calmSpotty();
     picks.mutate({ mood: originalMood || text, feedback: originalMood ? text : "", preferences,
       previousSongs: turns.flatMap((turn) => turn.songs ?? []).map(({ title, artist }) => ({ title, artist })) }, {
-      onSuccess: (result) => update(result.ok ? { status: "done", reply: result.reply, songs: result.songs, ...(result.crisis ? { crisis: true } : {}) } : { status: "error", reply: result.error }),
-      onError: () => update({ status: "error", reply: "Spotty couldn't find songs just now. Please try again." }),
+      onSuccess: (result) => {
+        update(result.ok ? { status: "done", reply: result.reply, songs: result.songs, ...(result.crisis ? { crisis: true } : {}) } : { status: "error", reply: result.error });
+        play(emotionForResult(result.ok ? result : { ok: false, crisis }));
+      },
+      onError: () => { update({ status: "error", reply: "Spotty couldn't find songs just now. Please try again." }); play(crisis ? null : "confused"); },
     });
   }
 
   function reactToSong(song: Song, kind: SongPreference["reaction"]) {
     setPreferences((all) => [...all.filter((item) => songKey(item) !== songKey(song)), { title: song.title, artist: song.artist, reaction: kind }]);
-    setReaction({ kind, id: ++reactionId.current });
+    const key = songKey(song);
+    const set = turns.find((turn) => turn.songs?.some((item) => songKey(item) === key))?.songs ?? [];
+    const others = set.filter((item) => songKey(item) !== key && preferences.some((choice) => choice.reaction === "love" && songKey(choice) === songKey(item))).length;
+    play(emotionForReaction(kind, others + (kind === "love" ? 1 : 0)));
+    if (kind === "love") say("Noted! More like that coming up."); else say("Got it, trying again!", true);
   }
 
   return (
@@ -123,19 +156,20 @@ function DiscoveryMode() {
           <section className="chat" aria-label="Conversation with Spotty">
             <div className="chat-head">
               <div className="pinned-spotty" data-testid="pinned-spotty">
-                <div key={reaction?.id ?? 0} className={`spotty-reaction ${reaction ? `spotty-${reaction.kind}` : ""}`} data-testid="spotty-reaction"><SpottyAvatar look={look} onOpen={openCustomizer} small /></div>
+                <SpottyEmote look={look} onOpen={openCustomizer} emotion={spottyEmotion} playId={spottyPlayId} testId="spotty-emote" />
                 <div className="pinned-copy">
                   <h1 className="chat-title">Your friend, Spotty</h1>
-                  {reaction && <p className="reaction-note" role="status">{reaction.kind === "love" ? "Noted! More like that coming up." : "Got it! Let’s find something more you."}</p>}
+                  {note && <p key={note.text} className={`reaction-note ${note.bubble ? "reaction-bubble" : ""}`} role="status">{note.text}</p>}
                 </div>
               </div>
-              <button type="button" className="restart-button" disabled={busy} onClick={() => { player.stop(); setTurns([]); setMessage(""); setOriginalMood(""); setPreferences([]); setReaction(null); setEmptyHint(false); shuffleMoodCards(); }}><RotateCcw size={16} aria-hidden="true" /> Start over</button>
+              <button type="button" className="restart-button" disabled={busy} onClick={() => { player.stop(); setTurns([]); setMessage(""); setOriginalMood(""); setPreferences([]); calmSpotty(); say(null); setEmptyHint(false); shuffleMoodCards(); }}><RotateCcw size={16} aria-hidden="true" /> Start over</button>
             </div>
             <div className="chat-log" aria-live="polite">
               {turns.map((turn) => (
                 <div key={turn.id} className="turn" ref={turn.crisis && turn.id === turns[turns.length - 1]?.id ? crisisTurnRef : null}>
                   <div className="bubble-row user-row"><p className="bubble user-bubble" data-testid="user-bubble">{turn.text}</p></div>
-                  <div className="bubble-row spotty-row">
+                  <div className={`bubble-row spotty-row ${turn.id === turns[turns.length - 1]?.id ? "has-spotty" : ""}`}>
+                    {turn.id === turns[turns.length - 1]?.id && <SpottyEmote look={look} onOpen={openCustomizer} emotion={spottyEmotion} playId={spottyPlayId} testId="reply-spotty" />}
                     {turn.status === "typing"
                       ? <div className="bubble spotty-bubble typing" role="status" aria-label="Spotty is typing"><span>Finding your sound...</span><i /><i /><i /></div>
                       : <p className={`bubble spotty-bubble ${turn.status === "error" ? "bubble-error" : ""}`} data-testid="spotty-reply">{turn.reply}</p>}

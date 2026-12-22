@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildSpottyContext, finalizePicks, hasFreshSongs, lovedSongsText, songKey, spotifySearchUrl, spottyInputSchema, suggestsCrisis } from "@/lib/spotty";
 
 const song = { title: "Lose Yourself", artist: "Eminem", reason: "Pure focus." };
-const picks = (count: number, crisis = false) => ({ reply: "Here you go!", crisis, songs: Array.from({ length: count }, (_, i) => ({ ...song, title: `Song ${i}` })) });
+const picks = (count: number, crisis = false) => ({ reply: "Here you go!", crisis, offTopic: false, songs: Array.from({ length: count }, (_, i) => ({ ...song, title: `Song ${i}` })) });
 const ask = (mood: string, feedback = "") => spottyInputSchema.parse({ mood, feedback });
 
 describe("Spotty picks", () => {

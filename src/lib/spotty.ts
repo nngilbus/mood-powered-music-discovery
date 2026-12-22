@@ -15,6 +15,8 @@ export const CRISIS_SONG_LIMIT = 3;
 export const spottyPicksSchema = z.object({
   reply: z.string().trim().min(1).max(400),
   crisis: z.boolean().default(false),
+  /** True when the message was neither about music nor a mood; Spotty looks confused but still picks songs. */
+  offTopic: z.boolean().default(false),
   songs: z.array(songSchema).min(1).max(SONG_COUNT),
 });
 
@@ -91,12 +93,12 @@ export function finalizePicks(picks: SpottyPicks, input: SpottyInput): SpottyRes
       seen.add(key);
       return true;
     }).slice(0, CRISIS_SONG_LIMIT);
-    return { ok: true, reply: picks.reply, crisis: true, songs };
+    return { ok: true, reply: picks.reply, crisis: true, offTopic: false, songs };
   }
   if (!hasFreshSongs(picks.songs, input.previousSongs)) {
     return { ok: false, error: "Spotty repeated a song instead of finding seven fresh picks. Please try again." };
   }
-  return { ok: true, reply: picks.reply, crisis: false, songs: picks.songs };
+  return { ok: true, reply: picks.reply, crisis: false, offTopic: picks.offTopic, songs: picks.songs };
 }
 
 /** Plain-text list of loved songs for copying, one "Title — Artist" per line. */

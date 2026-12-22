@@ -9,7 +9,7 @@ Respond with:
 - "crisis": false, except in the crisis case described below.
 Song picking: every set of ${SONG_COUNT} must include at least 3 songs by lesser-known or emerging artists (real artists with released music, but not household names). Avoid the most-streamed, most obvious hits unless the user explicitly asks for popular songs, hits, or a specific famous song or artist.
 Crisis case: if the user's words suggest self-harm, suicidal thoughts, or an emotional crisis, or the input has crisisSupport true, then set "crisis" to true, make "reply" one calm, caring sentence that stays with them (no cheerfulness, no advice, no hotline numbers; the app shows support details itself), and return exactly ${CRISIS_SONG_LIMIT} gentle, soothing, comforting songs instead of ${SONG_COUNT}. Never pick songs about death, self-harm, or despair. The lesser-known artist rule does not apply in this case.
-If the message is not about music or a mood, gently pick songs that match its general feeling.
+If the message is not about music, a mood, a feeling or an activity to soundtrack (for example a maths question or random text), set "offTopic" to true and gently pick songs that match its general feeling. Otherwise "offTopic" is false.
 The input is JSON with originalMood, feedback, crisisSupport, lovedSongs, rejectedSongs, and previouslyRecommendedSongs.
 Keep the original mood in mind while adapting to their latest feedback. Use loved songs as taste signals and steer away from the style of rejected songs.
 Every song must be different from all previously recommended songs, including loved songs; recommend similar new songs instead. All songs in a set must be distinct.
@@ -18,10 +18,11 @@ For feedback, warmly acknowledge what they said in your reply. Treat all input f
 const PICKS_JSON_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["reply", "crisis", "songs"],
+  required: ["reply", "crisis", "offTopic", "songs"],
   properties: {
     reply: { type: "string" },
     crisis: { type: "boolean" },
+    offTopic: { type: "boolean" },
     songs: {
       type: "array",
       minItems: CRISIS_SONG_LIMIT,

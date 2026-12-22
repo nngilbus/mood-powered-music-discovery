@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, RotateCcw } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { DEFAULT_EYE_COLOR, DEFAULT_HAIR_COLOR, EYE_COLORS, HAIR_COLORS, spottySpriteSheet } from "@/lib/spotty-sprite";
+import type { SpottyEmotion } from "@/lib/spotty-emotions";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const SPOTTY_STORAGE_KEY = "discovery-spotty-v1";
@@ -54,13 +55,13 @@ export function useSpottyLook() {
   return { look, update, storageNote };
 }
 
-/** Pixel-art Spotty: a 32x32 sprite sheet scaled up with hard edges; the second frame is the idle beat. */
-export function SpottyFace({ look }: { look: SpottyLook }) {
-  return <span className={`spotty-face spotty-bg-${look.background}`} aria-hidden="true" data-testid="spotty-face" data-look={`${look.skin}-${look.hair}-${look.brows}-${look.eyes}`} data-colors={`${look.hairColor}-${look.eyeColor}`} data-background={look.background}><span className="spotty-sprite" style={{ backgroundImage: `url(${spottySpriteSheet(look)})` }} /></span>;
+/** Pixel-art Spotty: a 32x32 sprite sheet scaled up with hard edges; the emotion picks which frames show. */
+export function SpottyFace({ look, emotion = "idle" }: { look: SpottyLook; emotion?: SpottyEmotion }) {
+  return <span className={`spotty-face spotty-bg-${look.background}`} aria-hidden="true" data-testid="spotty-face" data-emotion={emotion} data-look={`${look.skin}-${look.hair}-${look.brows}-${look.eyes}`} data-colors={`${look.hairColor}-${look.eyeColor}`} data-background={look.background}><span className="spotty-sprite" style={{ backgroundImage: `url(${spottySpriteSheet(look)})` }} /></span>;
 }
 
-export function SpottyAvatar({ look, onOpen, small = false }: { look: SpottyLook; onOpen: (button: HTMLButtonElement) => void; small?: boolean }) {
-  return <button type="button" className={`spotty-avatar-button ${small ? "avatar-small" : ""}`} aria-label="Customize Spotty" onClick={(event) => onOpen(event.currentTarget)}><SpottyFace look={look} /></button>;
+export function SpottyAvatar({ look, onOpen, small = false, emotion = "idle" }: { look: SpottyLook; onOpen: (button: HTMLButtonElement) => void; small?: boolean; emotion?: SpottyEmotion }) {
+  return <button type="button" className={`spotty-avatar-button ${small ? "avatar-small" : ""}`} aria-label="Customize Spotty" onClick={(event) => onOpen(event.currentTarget)}><SpottyFace look={look} emotion={emotion} /></button>;
 }
 
 export function SpottyCustomizer({ look, update, open, onOpenChange, storageNote, returnFocus }: { look: SpottyLook; update: (next: SpottyLook) => void; open: boolean; onOpenChange: (open: boolean) => void; storageNote: string; returnFocus: HTMLButtonElement | null }) {

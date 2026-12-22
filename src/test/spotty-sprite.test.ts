@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildSpottyFrame, EYE_COLORS, HAIR_COLORS, PIXEL, shadowOf, SPRITE_SIZE, spottyPalette, spottySpriteSheet } from "@/lib/spotty-sprite";
+import { emotionForReaction, emotionForResult } from "@/lib/spotty-emotions";
+import { buildSpottyFrame, EYE_COLORS, HAIR_COLORS, PIXEL, shadowOf, SPRITE_FRAMES, SPRITE_SIZE, spottyPalette, spottySpriteSheet } from "@/lib/spotty-sprite";
 
 const base = { skin: 0, hair: 0, brows: 0, eyes: 0, hairColor: 1, eyeColor: 0 };
 const counts = { skin: 8, hair: 8, brows: 6, eyes: 6 } as const;
@@ -67,5 +68,35 @@ describe("pixel-art Spotty", () => {
     const dots = buildSpottyFrame({ ...base, eyes: 0 });
     expect(at(dots, 11, 17)).toBe(PIXEL.iris);
     expect(at(dots, 11, 16)).toBe(PIXEL.irisShadow);
+  });
+  it("draws a distinct expression for every emotion while keeping the look's hair, outline and colours", () => {
+    const look = { ...base, hair: 3, eyes: 4, hairColor: 8, eyeColor: 3 };
+    const frames = SPRITE_FRAMES.map(([frame, mood]) => buildSpottyFrame(look, frame, mood));
+    expect(new Set(frames.map(text)).size).toBe(SPRITE_FRAMES.length);
+    const hairPixels = (grid: Uint8Array) => Array.from(grid).filter((pixel) => pixel >= PIXEL.hair && pixel <= PIXEL.hairLight).length;
+    for (const grid of frames) {
+      expect(hairPixels(grid)).toBeGreaterThan(hairPixels(buildSpottyFrame(look)) - 12);
+      expect(grid).toContain(PIXEL.iris);
+      expect(grid).toContain(PIXEL.green);
+      const at = (x: number, y: number) => (x < 0 || y < 0 || x >= SPRITE_SIZE || y >= SPRITE_SIZE ? -1 : grid[y * SPRITE_SIZE + x]);
+      for (let y = 0; y < SPRITE_SIZE; y++) for (let x = 0; x < SPRITE_SIZE; x++) {
+        const pixel = at(x, y);
+        if (pixel === PIXEL.clear || pixel === PIXEL.outline) continue;
+        for (const side of [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)]) { expect(side).not.toBe(PIXEL.clear); expect(side).not.toBe(-1); }
+      }
+    }
+    expect(buildSpottyFrame(look, 0, "joy")).toContain(PIXEL.blush);
+    expect(buildSpottyFrame(look)).not.toContain(PIXEL.blush);
+  });
+  it("picks the emotion for each thing the user does", () => {
+    expect(emotionForReaction("love", 1)).toBe("joy");
+    expect(emotionForReaction("love", 2)).toBe("joy");
+    expect(emotionForReaction("love", 3)).toBe("party");
+    expect(emotionForReaction("reject", 5)).toBe("sad");
+    expect(emotionForResult({ ok: true, songs: [1, 2, 3] })).toBe("proud");
+    expect(emotionForResult({ ok: true, offTopic: true, songs: [1] })).toBe("confused");
+    expect(emotionForResult({ ok: true, songs: [] })).toBe("confused");
+    expect(emotionForResult({ ok: false })).toBe("confused");
+    expect(emotionForResult({ ok: true, crisis: true, songs: [1] })).toBeNull();
   });
 });

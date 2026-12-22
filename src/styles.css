@@ -316,15 +316,49 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--foreground); ou
 .pinned-spotty { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .pinned-copy { min-width: 0; }
 .reaction-note { margin: 0; font-size: var(--text-note); font-weight: 500; color: var(--note-foreground); }
-.spotty-reaction { flex-shrink: 0; transform-origin: center bottom; }
-.spotty-love { animation: spotty-love .6s ease-in-out; }
-.spotty-reject { animation: spotty-tilt .65s ease-in-out; }
-@keyframes spotty-love { 0%, 100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-8px) scale(1.08); } 65% { transform: translateY(0) scale(.96); } }
-@keyframes spotty-tilt { 0%, 100% { transform: rotate(0); } 40%, 65% { transform: rotate(-16deg); } }
+/* A tiny speech bubble beside Spotty; it waits for Spotty to perk up, then fades. */
+.reaction-bubble { position: relative; display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 8px; background: var(--foreground); color: var(--background); font-weight: 700; transform-origin: left center; animation: emote-bubble 3s ease both; }
+.reaction-bubble::before { content: ""; position: absolute; left: -3px; top: 50%; width: 6px; height: 6px; margin-top: -3px; background: inherit; transform: rotate(45deg); }
+@keyframes emote-bubble { 0%, 22% { opacity: 0; transform: scale(.8); } 28%, 90% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+
+/* Spotty's emotions: the sprite swaps frames, the body moves, and one small pixel extra pops up beside it. */
+.spotty-emote { position: relative; flex-shrink: 0; width: 32px; height: 32px; --emote-outline: #09070d; }
+.spotty-emote-body { transform-origin: center bottom; }
+.spotty-emote[data-emotion="proud"] .spotty-emote-body { animation: emote-hop .6s ease-out; }
+.spotty-emote[data-emotion="joy"] .spotty-emote-body { animation: emote-bounce 1.2s ease-in-out; }
+.spotty-emote[data-emotion="party"] .spotty-emote-body { transform-origin: center; animation: emote-spin 1.4s ease-in-out; }
+.spotty-emote[data-emotion="sad"] .spotty-emote-body { animation: emote-droop 1.5s ease-in-out; }
+.spotty-emote[data-emotion="confused"] .spotty-emote-body { animation: emote-tilt 1.3s ease-in-out; }
+@keyframes emote-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-7px); } 70% { transform: translateY(0) scale(1.05, .94); } }
+@keyframes emote-bounce { 0%, 100% { transform: translateY(0); } 20% { transform: translateY(-11px) scale(1.12); } 40% { transform: translateY(0) scale(1.06, .92); } 60% { transform: translateY(-6px) scale(1.06); } 80% { transform: translateY(0) scale(1.02, .97); } }
+@keyframes emote-spin { 0% { transform: translateY(0) rotate(0); } 22% { transform: translateY(-11px) rotate(0) scale(1.1); } 40% { transform: translateY(0) rotate(0); } 85% { transform: translateY(-4px) rotate(360deg); } 100% { transform: translateY(0) rotate(360deg); } }
+@keyframes emote-droop { 0%, 100% { transform: translateY(0); } 12%, 42% { transform: translateY(3px) scale(1.05, .88); } 56% { transform: translateY(-5px) scale(.98, 1.05); } 68% { transform: translateY(0); } 80% { transform: translateY(-2px); } }
+@keyframes emote-tilt { 0%, 100% { transform: rotate(0); } 20%, 80% { transform: rotate(-14deg); } }
+.emote-fx { position: absolute; z-index: 2; display: block; pointer-events: none; color: var(--foreground); }
+.emote-fx svg { display: block; }
+.fx-dots { left: 22px; top: -10px; display: flex; gap: 2px; padding: 3px 4px; border-radius: 6px 6px 6px 2px; background: var(--foreground); }
+.fx-dots i { width: 3px; height: 3px; background: var(--background); animation: emote-dot 1s ease-in-out infinite; }
+.fx-dots i:nth-child(2) { animation-delay: .15s; }
+.fx-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes emote-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+.fx-sparkle { left: 22px; top: -8px; animation: emote-sparkle .9s ease-out both; }
+@keyframes emote-sparkle { 0% { opacity: 0; transform: scale(.3) rotate(-30deg); } 35% { opacity: 1; transform: scale(1.2); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.6) rotate(30deg); } }
+.fx-heart { left: 22px; top: -8px; color: var(--primary); animation: emote-float 1.2s ease-out both; }
+@keyframes emote-float { 0% { opacity: 0; transform: translateY(6px) scale(.4); } 25% { opacity: 1; transform: translateY(0) scale(1.2); } 45% { opacity: 1; transform: translateY(-2px) scale(1); } 100% { opacity: 0; transform: translate(6px, -18px) scale(.9); } }
+.fx-note { left: 12px; top: 10px; animation: emote-confetti 1.3s ease-out both; animation-delay: var(--delay); }
+.fx-note:nth-of-type(even) { color: var(--primary); }
+@keyframes emote-confetti { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 20% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--turn)); } }
+.fx-drop { left: 27px; top: 2px; animation: emote-drop .7s ease-in both; }
+@keyframes emote-drop { 0% { opacity: 0; transform: translateY(-3px); } 25% { opacity: 1; } 80% { opacity: 1; transform: translateY(5px); } 100% { opacity: 0; transform: translateY(8px); } }
+.fx-fist { left: 27px; top: 14px; opacity: 0; color: var(--spotty-skin); animation: emote-fist 1.5s ease-out both; }
+@keyframes emote-fist { 0%, 46% { opacity: 0; transform: translateY(8px); } 58% { opacity: 1; transform: translateY(-6px); } 70% { opacity: 1; transform: translateY(0); } 82% { opacity: 1; transform: translateY(-4px); } 92% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(0); } }
+.fx-question { left: 23px; top: -10px; animation: emote-pop 1.3s ease-out both; }
+@keyframes emote-pop { 0% { opacity: 0; transform: translateY(4px) scale(.3); } 20% { opacity: 1; transform: scale(1.25) rotate(-8deg); } 35% { opacity: 1; transform: scale(1) rotate(6deg); } 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
 .chat-log { display: flex; flex-direction: column; gap: 48px; }
 .turn { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .bubble-row { display: flex; gap: 8px; align-items: flex-end; }
 .user-row { justify-content: flex-end; }
+.spotty-row.has-spotty { align-items: flex-start; gap: 16px; }
 .bubble { margin: 0; max-width: 80%; padding: 12px 16px; border-radius: 16px; font-size: var(--text-body); font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
 .user-bubble { background: var(--accent); border-bottom-right-radius: 4px; }
 /* Spotty speaks in plain large text above the songs, not in a bubble. */
@@ -410,15 +444,23 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--foreground); ou
 .is-chatting { height: 100svh; min-height: 0; }
 .is-chatting .top-bar { height: 56px; width: min(100% - 48px, 960px); }
 .is-chatting .screen-content { min-height: 0; width: min(100% - 48px, 960px); }
-.is-chatting .chat { flex: 1; min-height: 0; margin-top: 0; overflow: hidden; }
+.is-chatting .chat { flex: 1; min-height: 0; margin-top: 0; }
 .is-chatting .chat-head { flex-shrink: 0; padding: 8px 0; }
 .is-chatting .chat-log { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 24px 0 16px; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
 .is-chatting .composer-area { flex-shrink: 0; padding: 16px 0; }
 
-/* Pixel-art Spotty: a 32x32 sprite sheet (resting frame, idle frame) scaled in whole steps with hard edges. */
+/* Pixel-art Spotty: a 32x32 sprite sheet of nine frames (idle frames, then one per expression) scaled with hard edges. */
 .spotty-face { display: block; width: var(--sprite-size, 100%); height: var(--sprite-size, 100%); border-radius: 50%; background-color: var(--spotty-bg-0); }
-.spotty-sprite { display: block; width: 100%; height: 100%; background-repeat: no-repeat; background-size: 200% 100%; background-position: 0 0; image-rendering: pixelated; animation: spotty-idle 4s step-end infinite; }
-@keyframes spotty-idle { 0%, 100% { background-position: 0 0; } 92% { background-position: 100% 0; } }
+.spotty-sprite { display: block; width: 100%; height: 100%; background-repeat: no-repeat; background-size: 900% 100%; background-position: 0 0; image-rendering: pixelated; animation: spotty-idle 5s step-end infinite; }
+/* Idle: a one-pixel bob every 2.4s and a blink every 5s. */
+@keyframes spotty-idle { 0%, 48%, 100% { background-position: 0 0; } 24%, 72%, 96% { background-position: 25% 0; } 92% { background-position: 12.5% 0; } }
+.spotty-face[data-emotion="thinking"] .spotty-sprite { background-position: 37.5% 0; animation: spotty-think .56s step-end infinite; }
+@keyframes spotty-think { 0%, 100% { background-position: 37.5% 0; } 50% { background-position: 50% 0; } }
+.spotty-face[data-emotion="proud"] .spotty-sprite { background-position: 0 0; animation: none; }
+.spotty-face[data-emotion="joy"] .spotty-sprite, .spotty-face[data-emotion="party"] .spotty-sprite { background-position: 62.5% 0; animation: none; }
+.spotty-face[data-emotion="sad"] .spotty-sprite { background-position: 75% 0; animation: spotty-sad 1.5s step-end both; }
+@keyframes spotty-sad { 0% { background-position: 75% 0; } 46%, 100% { background-position: 87.5% 0; } }
+.spotty-face[data-emotion="confused"] .spotty-sprite { background-position: 100% 0; animation: none; }
 .avatar-option .spotty-sprite { animation: none; }
 .spotty-bg-1 { background-color: var(--spotty-bg-1); }.spotty-bg-2 { background-color: var(--spotty-bg-2); }.spotty-bg-3 { background-color: var(--spotty-bg-3); }.spotty-bg-4 { background-color: var(--spotty-bg-4); }.spotty-bg-5 { background-color: var(--spotty-bg-5); }.spotty-bg-6 { background-color: var(--spotty-bg-6); }.spotty-bg-7 { background-color: var(--spotty-bg-7); }
 .spotty-avatar-button { display: grid; place-items: center; flex-shrink: 0; width: 64px; height: 64px; padding: 0; border: 0; background: transparent; border-radius: 50%; }
@@ -487,7 +529,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--foreground); ou
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
-  .typing i, .spotty-reaction, .spotty-sprite, .spotty-sheet, .skeleton-shape::after, .mood-card { animation: none !important; }
+  .fx-note { transform: translate(var(--dx), var(--dy)); }
+  .typing i, .spotty-emote-body, .emote-fx, .emote-fx i, .reaction-bubble, .spotty-sprite, .spotty-sheet, .skeleton-shape::after, .mood-card { animation: none !important; }
   .mood-card:hover, .mood-card:focus-visible, .song-card:hover { transform: none !important; }
   .mood-card:hover .mood-icon, .mood-card:focus-visible .mood-icon { transform: rotate(-12deg); }
   .mood-card .mood-icon, .mood-card .card-copy h2, .mood-card .mood-play svg { animation: none !important; }
