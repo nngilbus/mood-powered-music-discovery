@@ -23,11 +23,11 @@ npm run dev
 
 ## How I used AI to build it
 - I used **Lovable** to build the app from plain-language prompts and a screenshot of our high-fidelity Figma prototype, and **Claude** to scope the project, review the live site, and draft my course write-ups.
-- **What I didn't accept:** early versions picked mostly mainstream hits (Eminem, Queen, Avicii) even though finding lesser-known artists is the whole point. I tightened the AI's rules so every set includes at least 3 lesser-known artists.
-- **What I tested myself:** when I typed a message showing distress, the app replied kindly but offered no real help. I added a support card with the 988 Suicide & Crisis Lifeline, and the app now shows fewer, gentler songs in that case.
+- **What I didn't accept:** when Claude reviewed the live site, it found that most picks were mainstream hits (Eminem, Queen, Avicii), even though finding lesser-known artists is the whole point. I decided that broke the core promise and had Lovable tighten the rules so every set includes at least 3 lesser-known artists.
+- **What the testing caught:** Claude ran a distress message through the app, which replied kindly but offered no real help. I had Lovable add a support card with the 988 Suicide & Crisis Lifeline, and the app now shows fewer, gentler songs in that case.
 - **What I removed:** All / Music / Podcasts tabs that looked clickable but did nothing.
 - **What I kept and changed:** Spotty, the avatar from our Figma design. Usability testers had mixed reactions to a one-size avatar, so each listener can customize its skin tone, hair and eyes (saved only on their device). Spotty also reacts when you love or skip a song.
-- I wrote the AI's rules, the test answer key and the scope decisions myself, because they depend on my user research.
+- My part was the decisions: which project to build, which AI suggestions to keep or reject, and keeping the scope small. Claude drafted the AI's song-picking rules and test plan from my user research.
 - The app uses an AI model to pick songs and write the reasons. Album art comes from a public iTunes lookup.
 
 ## What it does not do yet
