@@ -1,26 +1,34 @@
-# Mood Powered Music Discovery
+# Discovery Mode
 
-Build a mobile-first music discovery screen called "Discovery Mode" in the style of the attached image: dark background (#121212), green accent (#1DB954), rounded cards, clean sans-serif type. Top row of pill tabs: All, Music, Podcasts, Discover (Discover selected, green). Below, a small friendly cartoon avatar named "Spotty" (about 56px, a round character with headphones) in the top-left of the content area. Center greeting: "Hey Anna, what are you feeling right now?" with "Anna" in green. Below it, two mood cards side by side: "Something mellow / to help me unwind and focus" and "Something energizing / to be hyped for a workout". At the bottom, a rounded text input with placeholder "Tell me what you're in the mood for" and a send button. No login.
+**Live app:** https://mood-powered-music-discovery.lovable.app
 
-This project was built with [Lovable](https://lovable.dev).
+## What it is
+Discovery Mode turns music discovery into a conversation. Tell it how you feel in your own words, or tap a mood, and Spotty, a friendly avatar you can customize, suggests 7 songs that fit, each with a one-line reason. Open any song in Spotify, mark it ♥ or ✕, and tell Spotty what you think to get the next 7. It's for listeners who are tired of hearing the same songs on repeat.
 
-**Live app**: https://mood-powered-music-discovery.lovable.app
+It started as a Spotify product concept from user research I did with Jaime Wong Pagano, Mabel Teo and Saumya Lohia in another class (interviews plus 8 usability tests). This is my working build of its first release for ENGIN 170E.
 
-## Build with Lovable
+## How to run it
+1. Open https://mood-powered-music-discovery.lovable.app. No account needed.
+2. Tap a mood card or type how you feel, then press Send.
+3. Tap **Open in Spotify** on any song, mark songs ♥ or ✕, and type feedback (like "less mainstream") for 7 more.
+4. Tap Spotty to change its look.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/f6862739-8b70-4ef8-a389-f999cb60c275).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
+To run the code locally (needs Node.js):
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
+git clone https://github.com/nngilbus/mood-powered-music-discovery
+cd mood-powered-music-discovery
 npm i
 npm run dev
 ```
+
+## How I used AI to build it
+- I used **Lovable** to build the app from plain-language prompts and a screenshot of our high-fidelity Figma prototype, and **Claude** to scope the project, review the live site, and draft my course write-ups.
+- **What I didn't accept:** early versions picked mostly mainstream hits (Eminem, Queen, Avicii) even though finding lesser-known artists is the whole point. I tightened the AI's rules so every set includes at least 3 lesser-known artists.
+- **What I tested myself:** when I typed a message showing distress, the app replied kindly but offered no real help. I added a support card with the 988 Suicide & Crisis Lifeline, and the app now shows fewer, gentler songs in that case.
+- **What I removed:** All / Music / Podcasts tabs that looked clickable but did nothing.
+- **What I kept and changed:** Spotty, the avatar from our Figma design. Usability testers had mixed reactions to a one-size avatar, so each listener can customize its skin tone, hair and eyes (saved only on their device). Spotty also reacts when you love or skip a song.
+- I wrote the AI's rules, the test answer key and the scope decisions myself, because they depend on my user research.
+- The app uses an AI model to pick songs and write the reasons. Album art comes from a public iTunes lookup.
+
+## What it does not do yet
+It doesn't connect to your Spotify account, so it can't auto-play songs, save playlists or learn from your listening history. The AI can occasionally suggest a song that doesn't exist, which is why every song opens a real Spotify search so you can check.
